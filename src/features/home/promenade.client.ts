@@ -132,9 +132,9 @@ function esplanade(c: Ink, w: number, t: number): void {
 }
 
 function project(c: Ink, layer: HTMLCanvasElement, x: number, y: number, scale: number, t: number, lead: boolean): void {
-  const w = lead ? 316 : 400;
-  const h = lead ? 420 : 500;
-  const left = lead ? -126 : -200;
+  const w = lead ? 412 : 400;
+  const h = lead ? 516 : 500;
+  const left = lead ? -215 : -200;
   c.save();
   c.translate(x, y);
   c.scale(scale, Math.abs(scale));
@@ -242,10 +242,15 @@ export function promenade(
     project(c, crowd.canvas, x, y, direction * scale, time, false);
   }
   const x = width * (mobile ? 0.668 : 0.739) + 4 * Math.sin(time * 0.79);
-  const phase = (time / cycle + 0.005) % 1;
-  lead.clearRect(-126, -417, 316, 420);
+  const scale = 0.85;
+  const phase = (time / (cycle * scale) + 0.005) % 1;
+  lead.clearRect(-215, -513, 412, 516);
   protagonist(lead, jacket, phase, time);
-  project(c, lead.canvas, x, 449, 1, time, true);
-  spray(c, x, 449, phase);
+  project(c, lead.canvas, x, 449, scale, time, true);
+  c.save();
+  c.translate(x, 449);
+  c.scale(scale, scale);
+  spray(c, 0, 0, phase);
+  c.restore();
   weather(c, width, time, true);
 }

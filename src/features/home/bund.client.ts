@@ -16,7 +16,7 @@ export function mountBund(hero: HTMLElement): void {
   const c = canvas?.getContext("2d");
   if (!canvas || !jacket || !c) return;
   const compact = window.matchMedia("(max-width: 690px)");
-  const lead = layer(316, 420, 126, window.devicePixelRatio > 1.5 && !compact.matches ? 3 : 2);
+  const lead = layer(412, 516, 215, window.devicePixelRatio > 1.5 && !compact.matches ? 3 : 2);
   const crowd = layer(400, 500, 200, 1);
   if (!lead || !crowd) return;
 

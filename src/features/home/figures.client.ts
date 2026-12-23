@@ -2,17 +2,13 @@ import { hipHeight, step, turn, type Pose } from "./gait.ts";
 
 type Ink = CanvasRenderingContext2D;
 const edge = "#060918";
-const gold = "#fcf019";
+const lime = "#c3ff27";
 const rim = "#7ff9ff";
 const rose = "#ff4172";
 const plates = new Map<string, Path2D>();
 
 function paint(c: Ink, color: string, path: string, border?: string, width = 1.5): void {
-  let shape = plates.get(path);
-  if (!shape) {
-    shape = new Path2D(path);
-    plates.set(path, shape);
-  }
+  const shape = plate(path);
   c.fillStyle = color;
   c.fill(shape);
   if (border) {
@@ -22,18 +18,27 @@ function paint(c: Ink, color: string, path: string, border?: string, width = 1.5
   }
 }
 
+function plate(path: string): Path2D {
+  let shape = plates.get(path);
+  if (!shape) {
+    shape = new Path2D(path);
+    plates.set(path, shape);
+  }
+  return shape;
+}
+
 function sneaker(c: Ink, foot: Pose, near: boolean): void {
   c.save();
   c.translate(foot.x, foot.y);
   c.rotate(foot.roll);
-  paint(c, "#121a2d", "M-13 -16L12 -15 14 -1 18 4 16 15 11 17H-10L-14 15 -18 17H-39L-46 13Q-49 4 -41 2L-28 -1 -17 -9Z", edge, 2);
-  paint(c, near ? "#b5e9ec" : "#507996", "M-46 9Q-33 13 -23 11L-7 10 0 8 17 8 15 14 9 15H-9L-15 13 -20 15H-38L-45 12Z");
+  paint(c, "#171635", "M-13 -16L12 -15 14 -1 18 4 16 15 11 17H-10L-14 15 -18 17H-39L-46 13Q-49 4 -41 2L-28 -1 -17 -9Z", edge, 2);
+  paint(c, near ? "#c5c3ff" : "#507996", "M-46 9Q-33 13 -23 11L-7 10 0 8 17 8 15 14 9 15H-9L-15 13 -20 15H-38L-45 12Z");
   paint(
     c,
-    near ? gold : "#9b9441",
+    near ? lime : "#35bebd",
     "M-42 3L-31 1 -25 1 -22 4 -14 4 -5 -3 14 -5 15 -2 2 0 -7 7 -20 8 -32 5 -44 7ZM0 5L10 2 15 4 15 6 10 7Z",
   );
-  paint(c, "#42607a", "M-39 2L-27 -2 -15 -11 -4 -9 -17 2 -21 3 -27 0Z");
+  paint(c, "#464593", "M-39 2L-27 -2 -15 -11 -4 -9 -17 2 -21 3 -27 0Z");
   paint(
     c,
     edge,
@@ -45,73 +50,164 @@ function sneaker(c: Ink, foot: Pose, near: boolean): void {
 }
 
 function trouser(c: Ink, leg: Pose, near: boolean): void {
-  const blue = near ? "#233349" : "#121d32";
-  const shade = near ? "#101625" : "#0a0d1d";
-  const light = near ? "#4a647a" : "#243852";
-  const piping = near ? "#ff4776" : "#7b2357";
+  const ice = near ? "#dfedff" : "#85a0da";
+  const shade = near ? "#858dcf" : "#4b4e92";
+  const light = near ? "#fcfcff" : "#abcffb";
+  const seam = near ? "#383b77" : "#212354";
   c.save();
   c.translate(leg.hipX, leg.hipY);
   c.rotate(Math.atan2(leg.hipX - leg.kneeX, leg.kneeY - leg.hipY));
   paint(
     c,
     shade,
-    "M-23 -8L21 -10 28 12 27 29 30 36 26 70 21 77 19 99 13 109 -3 117 -18 109 -23 91 -20 86 -25 75 -27 44 -30 33 -28 7Z",
+    "M-19 -6Q3 -15 19 -7C25 9 22 47 17 66L12 91 13 100Q12 114 0 116Q-11 116 -13 108L-14 89Q-25 43 -19 -6Z",
     edge,
-    2.4,
+    2.1,
   );
-  paint(c, blue, "M-27 -1L-8 3 4 15 -20 11 -6 29 9 23 -1 54 -12 76 -17 67 -14 90 -21 77 -23 43 -29 31Z");
-  paint(c, light, "M-28 4L-19 10 -26 14 -17 40 -22 36 -19 62 -23 49 -24 39 -29 34ZM-20 87L-7 81 -12 90 -21 94Z");
-  paint(c, "#11192a", "M-8 28L26 25 27 65 20 73 -6 73 -11 63Z", edge, 1.8);
-  paint(c, blue, "M-8 30L23 28 20 41 -2 44 -6 39ZM-7 47L-1 47 -3 59 9 69 -4 66Z");
-  paint(c, light, "M-6 31L17 29 6 31 -3 33 -6 36ZM-6 45L12 42 5 45Z");
-  paint(c, near ? gold : "#b78d38", "M-4 36L7 35 5 38 -4 39ZM12 34H15L13 37H10ZM17 34H20L18 37H15Z");
-  paint(c, edge, "M-14 70L5 75 19 73 0 81ZM-18 87L14 82 2 88 21 91 8 97 -9 93ZM-27 18L-9 24 -26 21Z");
-  paint(c, near ? "#73e6f5" : "#3c95b8", "M-27 0L-26 29 -28 22ZM-24 44L-22 62 -19 75 -23 62ZM-21 89L-16 85 -20 94Z");
-  paint(c, piping, "M26 8L27 25 24 20ZM27 35L26 66 22 77 24 68ZM23 54L22 63 19 61Z");
+  paint(c, ice, "M-18 16L12 25 5 41 13 35Q13 50 7 73L4 88 8 94 -4 90 -12 98 -13 85Q-19 63 -19 43Z");
+  paint(c, light, "M-17 38L-10 42 -10 66 -13 70ZM-12 74L-6 80 -9 92 -12 94Z");
+  paint(c, seam, "M17 26L18 43 12 74 12 61 15 46ZM11 84L10 94 -1 88 7 89ZM-12 88L-9 95 -13 98Z");
+  if (near) {
+    paint(c, "#ff437d", "M-20 42L-12 43 -9 47 -6 44 8 45 3 52 9 58 -2 57 -6 53 -10 56 -19 55ZM11 45L21 44 19 56 12 58 6 52Z");
+    paint(c, "#ffabce", "M-19 42L-12 43 -9 47 -13 45 -19 44ZM-5 45L7 46 6 47 -4 47ZM10 46L7 51 10 55 5 51Z");
+  }
+  paint(c, near ? rim : "#5ebbe9", "M-20 31L-18 36 -18 61 -15 80 -19 61Z");
+  paint(c, near ? "#fc87cc" : "#b9519f", "M21 27L19 55 13 83 14 71 18 49Z");
   c.restore();
-  sneaker(c, leg, near);
+
   c.save();
   c.translate(leg.kneeX, leg.kneeY);
   c.rotate(Math.atan2(leg.kneeX - leg.x, leg.y - leg.kneeY));
-  paint(
-    c,
-    shade,
-    "M-17 -10L4 -7 15 -10 19 -4 17 6 20 18 17 28 21 37 16 61 12 69 15 76 11 84 13 91 10 98 -11 98 -14 92 -12 87 -17 81 -14 74 -18 64 -17 46 -21 23 -18 12 -22 5Z",
-    edge,
-    1.65,
-  );
-  paint(c, blue, "M-19 -1L-10 -9 2 -6 -10 1 -12 14 6 9 -5 16 -11 20 -6 43 -8 68 0 78 -9 76 -14 58 -15 39 -20 23 -17 12Z");
-  paint(c, light, "M-20 0L-13 -6 -18 3 -17 11ZM-18 19L-4 15 -15 22 -11 32 -14 40ZM-14 74L4 80 -12 78Z");
-  paint(
-    c,
-    edge,
-    "M-17 4L3 1 9 3 -11 9ZM-14 52L-1 63 13 55 4 67 12 70 -6 69ZM-16 77L4 84 12 82 -4 88 -13 83ZM-11 90L10 91 9 96 -8 96Z",
-  );
-  paint(c, near ? gold : "#968333", "M-12 85L-3 87 -3 90 -10 89ZM-20 11L-12 10 -14 13 -20 14Z");
-  paint(c, near ? rim : "#3da6cb", "M-20 2L-16 -6 -19 5 -17 11ZM-20 19L-16 39 -18 37ZM-16 49L-13 60 -14 66ZM-14 80L-11 84 -14 83Z");
-  paint(c, piping, "M16 10L19 19 17 28 15 22ZM20 36L15 61 16 50ZM14 73L10 91 10 80Z");
+  paint(c, shade, "M-12 -3Q-10 -10 4 -8L11 -3 14 10Q19 28 14 47L9 73 8 99 -8 100 -9 72 -11 46 -13 15 -14 6Z", edge, 1.85);
+  paint(c, ice, "M-12 -3Q-10 -14 2 -11L8 -6 1 0 6 4 1 9 8 17 3 35 0 51 3 45 -4 78 -8 83 -11 30 -13 7Z");
+  paint(c, light, "M-11 -5L-3 -9 -8 1 -12 6ZM-11 10L-6 14 -7 37 -9 27ZM-7 45L-5 57 -7 73Z");
+  paint(c, seam, "M-12 6L-2 0 -3 3ZM-12 10L-3 6 -10 12ZM4 -10L12 -2 10 6 7 1 9 -2ZM9 20L14 26 10 48 9 38ZM-8 77L3 71 0 74Z");
+  paint(c, near ? rim : "#43b6e9", "M-13 0L-11 -4 -12 14 -10 41 -13 20ZM-9 50L-7 67 -8 75Z");
+  paint(c, near ? "#ff90d0" : "#c55f9e", "M12 9Q19 28 13 47L9 63 13 34Z");
+  paint(c, "#161637", "M-11 78L12 76 11 97 -11 97Z", edge);
+  paint(c, near ? lime : "#47afae", "M-11 79L11 78 10 81 -10 82Z");
+  c.restore();
+  sneaker(c, leg, near);
+}
+
+function rainshield(c: Ink, phase: number, time: number): void {
+  c.save();
+  const lift = Math.sin(turn * phase + 0.4);
+  c.translate(-65, -89 + 1.7 * lift);
+  c.rotate(0.205 - 0.013 * lift + 0.009 * Math.cos(4.4 * time));
+  paint(c, edge, "M-2 -183H2V21Q3 27 8 26L11 23 15 25Q13 34 4 31Q-2 30 -2 24Z", "#070c1b", 1);
+  paint(c, "#7ac4d9", "M-1 -183H1V-14H-1Z M-1 20L1 22Q2 32 12 28Q0 36 -1 20Z");
+  paint(c, "#defbff", "M-2 -181H-1V-21H-2Z");
+  paint(c, "#324459", "M-3 -31H3V-20H-3ZM-3 10H3V18H-3Z");
+  paint(c, lime, "M-2 -24H3V-22H-2ZM-2 12H3V14H-2Z");
+  c.translate(0, -181);
+  const arc = "M-131 65C-118 23 -63 -5 -2 -5Q94 -6 132 64Q103 48 72 57Q39 44 0 52Q-37 44 -76 57Q-105 50 -131 65Z";
+  const glow = c.createLinearGradient(-115, 0, 86, 84);
+  glow.addColorStop(0, "#10adc8da");
+  glow.addColorStop(0.35, "#065973ca");
+  glow.addColorStop(0.65, "#092b53de");
+  glow.addColorStop(1, "#98255eeb");
+  paint(c, "#061328d7", "M-131 65Q-8 -7 132 64Q17 87 -131 65Z", edge, 1.2);
+  c.beginPath();
+  for (const x of [-128, -76, 0, 72, 130]) {
+    c.moveTo(0, 5);
+    c.lineTo(x, 52 + Math.abs(x) / 11);
+    c.lineTo(0, 74);
+  }
+  c.strokeStyle = "#031425";
+  c.lineWidth = 1.8;
+  c.stroke();
+  c.save();
+  const cover = plate(arc);
+  c.fillStyle = glow;
+  c.fill(cover);
+  c.clip(cover);
+  paint(c, "#04132e75", "M-76 57Q-51 -3 -2 -5Q-115 8 -131 66ZM0 -5Q66 2 72 57Q32 43 0 53Z");
+  paint(c, "#b9fffe56", "M-120 43Q-81 -1 -9 -4Q-70 5 -107 41ZM-71 43Q-44 1 -9 -3Q-41 3 -60 41Z");
+  paint(c, "#3af6fdcb", "M-130 63Q-106 4 -7 -6Q-97 4 -121 53ZM-77 59Q-54 2 -1 -5Q-51 6 -75 58Z");
+  paint(c, "#f55292", "M0 -5Q54 1 74 58Q57 6 0 -5M15 -4Q104 5 131 65Q98 9 15 -4Z");
+  c.fillStyle = "#b1fcffcf";
+  c.strokeStyle = "#82f6ff8f";
+  c.lineWidth = 0.65;
+  c.beginPath();
+  for (let i = 1; i < 141; i++) {
+    const side = i % 2 ? -1 : 1;
+    const u = (i * 0.618 + time * (0.45 + (i % 9) * 0.042)) % 1;
+    const x = side * u * ((i * 24.399) % 165);
+    const y = u * u * 69 - 5;
+    c.moveTo(x, y);
+    c.lineTo(x - side * 1.7, y - 3 * u);
+    if (i % 3 === 0) c.fillRect(x, y, i % 5 ? 1 : 1.7, 1.25);
+  }
+  c.stroke();
+  c.restore();
+  c.strokeStyle = "#07142b";
+  c.lineWidth = 2;
+  c.stroke(cover);
+  const rimPath = "M-131 65Q-105 50 -76 57Q-37 44 0 52Q39 44 72 57Q103 48 132 64";
+  c.strokeStyle = "#ff3b91";
+  c.lineWidth = 2.5;
+  c.stroke(plate(rimPath));
+  c.strokeStyle = "#fff9fe";
+  c.lineWidth = 0.72;
+  c.stroke(plate(rimPath));
+  paint(c, edge, "M-6 -4L-2 -9 -2 -16 1 -16 2 -9 6 -4Z M-2 -3H1V52L-1 54Z");
+  paint(c, rim, "M-3 -10L-1 -14V-5H-5ZM0 -2H1V49H0Z");
+  for (const [x, y] of [
+    [-131, 65],
+    [-76, 57],
+    [0, 52],
+    [72, 57],
+    [132, 64],
+  ] as const) {
+    c.fillStyle = "#030817";
+    c.fillRect(x - 1.5, y - 1, 3, 6);
+    c.fillStyle = "#98fbff";
+    c.fillRect(x - 1.5, y, 1.1, 4);
+    const fall = (time * 2.43 + (x + 151) * 0.181) % 1;
+    c.save();
+    c.translate(x, y + 4);
+    c.rotate(-0.17);
+    c.globalAlpha = 1 - fall;
+    c.beginPath();
+    c.ellipse(0, fall * fall * 98, 1.1, 1.65 + fall * 4, 0, 0, turn);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+  c.save();
+  c.translate(-65, -89 + 1.7 * lift);
+  paint(c, "#191933", "M-7 -12L2 -13 10 -9 12 4 9 13 -2 13 -10 4 -11 -5Z", edge, 1.6);
+  paint(c, "#6981aa", "M-8 -11L2 -11 5 -5 -1 0 -8 -1ZM6 -5L10 3 6 10 0 7Z");
+  paint(c, "#d4faff", "M-9 -9L-1 -10 1 -7 -9 -6ZM-9 -4L-1 -5 1 -2 -9 -1ZM-8 1L0 0 1 3 -6 4Z");
+  paint(c, "#fc5b93", "M2 -6L8 -6 11 3 8 2 6 -3 0 -2Z");
+  paint(c, "#27255a", "M-3 12L10 5 22 13 8 25Z", edge);
+  paint(c, lime, "M0 15L13 6 15 8 2 17Z");
+  paint(c, "#32346c", "M2 22L18 8 24 9 35 13 42 6 54 4 63 -22 78 0 63 53 42 58 27 56 18 49 9 38Z", edge, 2.4);
+  paint(c, "#10122e", "M2 23L18 16 13 22 25 42 25 34 35 47 54 42 72 7 64 51 44 58 27 55 17 48 9 37Z");
+  paint(c, "#4f5795", "M20 10L38 18 61 9 49 21 28 31 31 24 12 28Z");
+  paint(c, "#151534", "M5 20L18 11 30 16 20 14ZM12 26L29 22 18 30ZM25 40L28 32 35 49Z");
+  paint(c, rim, "M3 22L11 15 6 22 12 36 8 32ZM1 13L10 7 6 12Z");
+  paint(c, rose, "M16 9L22 8 30 12 21 11Z");
   c.restore();
 }
 
-function ribbon(c: Ink, x: number, y: number, length: number, time: number, scale: number): void {
+function flyaways(c: Ink, phase: number, time: number): void {
+  const air = 5 * Math.sin(5.1 * time) + 4 * Math.sin(2 * turn * phase - 1.2);
   c.save();
-  c.translate(x, y);
-  c.scale(scale, scale);
-  const curl = (s: number) => Math.sin(7 * s - time * 5) * s * 14 + 5 * Math.sin(s * 13 - 8 * time) * s + 12 * s;
-  for (let i = 0; i < 20; i++) {
-    const a = i / 20;
-    const b = a + 0.05;
-    const wave = Math.cos(7 * a - time * 5);
-    const thick = 5.8 + 2.1 * wave;
-    c.beginPath();
-    c.moveTo(a * length, curl(a));
-    c.lineTo(b * length + 0.7, curl(b));
-    c.lineTo(b * length + 0.7, curl(b) + thick);
-    c.lineTo(a * length, curl(a) + thick);
-    c.closePath();
-    c.fillStyle = wave < -0.4 ? "#9e1d41" : i === 16 || i === 18 ? edge : "#ff504e";
-    c.fill();
-  }
+  c.translate(39, -138);
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.bezierCurveTo(31, 26, 52, -35 + air, 77, -2 + air);
+  c.bezierCurveTo(48, -30 + air, 36, 30, 0, 7);
+  c.fillStyle = "#86efdf";
+  c.fill();
+  c.beginPath();
+  c.moveTo(1, 11);
+  c.bezierCurveTo(24, 80, 82, 2 - air, 72, 41 - air);
+  c.bezierCurveTo(72, 9 - air, 19, 85, 1, 14);
+  c.fillStyle = "#37cfce";
+  c.fill();
   c.restore();
 }
 
@@ -120,16 +216,15 @@ export function protagonist(c: Ink, jacket: CanvasImageSource, phase: number, ti
   trouser(c, step(phase + 0.5), false);
   c.save();
   c.translate(0, -hip);
-  paint(c, edge, "M-25 -22H24L32 11 24 31 0 33 -24 25 -30 6Z");
+  paint(c, edge, "M-24 -17H26L27 11 21 32 0 34 -20 30 -25 11Z");
   c.restore();
   trouser(c, step(phase), true);
   c.save();
   c.translate(1.8 * Math.sin(turn * phase), -hip);
   c.rotate(-0.056 + 0.017 * Math.sin(turn * phase) - 0.009 * Math.sin(turn * 2 * phase));
-  ribbon(c, 43, -94, 135, time, 0.93);
-  ribbon(c, 41, -90, 92, time + 0.38, 0.73);
-  ribbon(c, 22, -15, 69, time + 0.85, 0.76);
-  c.drawImage(jacket, -50, -181, 128, 192);
+  rainshield(c, phase, time);
+  flyaways(c, phase, time);
+  c.drawImage(jacket, -94, -175, 216, 216);
   c.restore();
 }
 

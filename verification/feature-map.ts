@@ -26,6 +26,7 @@ export type Proof =
   | { kind: "resolves"; target: Target }
   | { kind: "count"; selector: string; min: number; max?: number; what: string }
   | { kind: "images-loaded"; min: number }
+  | { kind: "river-flow" }
   | { kind: "flow"; name: string; steps: Step[] };
 
 export type Feature = {
@@ -64,8 +65,9 @@ export const FEATURES: readonly Feature[] = [
       { kind: "resolves", target: { role: "link", name: "博客随笔", within: { role: "region", name: "内容分区" } } },
       { kind: "count", selector: "section[aria-labelledby='feed-title'] li a", min: 3, what: "feed entries" },
       { kind: "images-loaded", min: 2 },
-      { kind: "count", selector: "[data-skyline] img[src$='art/huangpu.webp']", min: 1, max: 1, what: "Shanghai illustration" },
+      { kind: "count", selector: "[data-skyline] img[src$='art/huangpu.webp?v=cel']", min: 1, max: 1, what: "Shanghai animation background" },
       { kind: "count", selector: "[data-skyline] canvas[data-rain]", min: 1, max: 1, what: "rain and tower lights" },
+      { kind: "river-flow" },
       { kind: "count", selector: ".hero [data-walker]", min: 0, max: 0, what: "no foreground character" },
       { kind: "count", selector: "dialog dt:has-text('笔记总数') + dd", min: 1, max: 1, what: "note total" },
       {

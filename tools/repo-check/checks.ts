@@ -159,8 +159,15 @@ export const CHECKS: Check[] = [
       const [, width, height] = /<canvas data-rain width="(\d+)" height="(\d+)"/.exec(hero) ?? [];
       const crop = (Number(height) - frameHeight * Number(width) / frameWidth) / 2;
       const centered = /object-position:\s*var\(--anchor\) center/.test(hero);
-      return centered && crop < 60 && Number(height) - crop >= 742 ? [] : [{ file }];
+      return centered && crop < 50 && Number(height) - crop >= 767 ? [] : [{ file }];
     },
+  },
+  {
+    id: "skyline-river",
+    why: "A loaded canvas can show moving boats and lights while the river itself stays still.",
+    fix: "Keep the river-flow proof on home so verification compares moving water above and behind the railing.",
+    run: () => FEATURES.some((feature) => feature.id === "home" && feature.proves.some((proof) => proof.kind === "river-flow"))
+      ? [] : [{ file: "verification/feature-map.ts" }],
   },
   {
     id: "buttons-have-labels",

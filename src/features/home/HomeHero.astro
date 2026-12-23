@@ -10,7 +10,7 @@ const { counts } = Astro.props;
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="skyline" aria-hidden="true" data-skyline>
-    <img src={asset("art/huangpu.webp")} width="2001" height="786" fetchpriority="high" alt="" />
+    <img src={asset("art/huangpu.webp?v=cel")} width="2001" height="786" fetchpriority="high" alt="" />
     <canvas data-rain width="2001" height="786"></canvas>
   </div>
   <div class="veil" aria-hidden="true"></div>
@@ -59,7 +59,7 @@ const { counts } = Astro.props;
     overflow: hidden;
     position: relative;
     background: var(--cy-night);
-    --h: clamp(502px, 39vw, 760px);
+    --h: clamp(502px, 39vw, 816px);
   }
   .skyline,
   .skyline > *,
@@ -86,12 +86,6 @@ const { counts } = Astro.props;
     background:
       linear-gradient(0deg, var(--cy-veil), var(--cy-transparent) 13%),
       linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 38%, var(--cy-transparent) 57%);
-  }
-  .veil::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, var(--cy-scanline) 0 1px, var(--cy-transparent) 1px 4px);
   }
   .hero__inner {
     min-height: var(--h);
@@ -334,6 +328,9 @@ const { counts } = Astro.props;
     }
   }
   @media (max-width: 1100px) {
+    .skyline {
+      --anchor: 68%;
+    }
     .hero__copy {
       width: 46%;
     }
@@ -347,7 +344,10 @@ const { counts } = Astro.props;
   }
   @media (max-width: 840px) {
     .hero {
-      --h: 456px;
+      --h: min(62vw, 456px);
+    }
+    .skyline {
+      --anchor: 72%;
     }
     .hero__copy {
       width: 48%;
@@ -384,7 +384,7 @@ const { counts } = Astro.props;
     }
     .skyline {
       height: var(--frame);
-      --anchor: 79%;
+      --anchor: 83%;
       mask-image: linear-gradient(to bottom, var(--cy-ink) 86%, var(--cy-transparent));
     }
     .veil {

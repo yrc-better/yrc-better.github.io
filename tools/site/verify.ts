@@ -37,9 +37,52 @@ async function runStep(page: Page, site: StaticSite, step: Step): Promise<string
   return `at ${decodeURI(expected)}`;
 }
 
+async function riverFlow(page: Page): Promise<Check> {
+  const fx = page.locator("[data-fx]");
+  const sample = () => page.locator("canvas[data-rain]").evaluateHandle((canvas: HTMLCanvasElement) => {
+    const ink = canvas.getContext("2d");
+    if (!ink) throw new Error("Missing skyline canvas");
+    return ink.getImageData(805, 554, 300, 158).data;
+  });
+  const start = Date.now();
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start + 1000);
+  try {
+    await fx.click({ timeout: EXPECT_TIMEOUT });
+    const first = await sample();
+    await page.clock.runFor(240);
+    const shifts = await page.evaluate(({ before, after }) => {
+      const drift = (start: number, end: number) => {
+        const difference = (offset: number) => {
+          let sum = 0;
+          for (let y = start; y < end; y++) {
+            for (let x = 0; x < 280; x += 2) {
+              const i = (y * 300 + x) * 4;
+              const j = i + offset * 4;
+              sum += Math.abs((after[i] ?? 0) - (before[j] ?? 0)) + Math.abs((after[i + 1] ?? 0) - (before[j + 1] ?? 0));
+            }
+          }
+          return sum;
+        };
+        const still = difference(0);
+        const errors = [2, 4, 6, 8, 10, 12, 14, 16].map(difference);
+        const best = Math.min(...errors);
+        return best < 0.97 * still ? 2 * (errors.indexOf(best) + 1) : 0;
+      };
+      return [drift(0, 44), drift(128, 157)];
+    }, { before: first, after: await sample() });
+    return { label: "river flows above and behind the railing", ok: shifts.every((n) => n > 0), detail: `drift: ${shifts.join("/")} px` };
+  } finally {
+    await page.clock.resume();
+    await fx.click({ timeout: EXPECT_TIMEOUT });
+  }
+}
+
 async function runProof(page: Page, site: StaticSite, proof: Proof, feature: Feature, shotDir: string): Promise<Check> {
   try {
     switch (proof.kind) {
+      case "river-flow":
+        return await riverFlow(page);
       case "visible": {
         await locate(page, proof.target).first().waitFor({ state: "visible", timeout: EXPECT_TIMEOUT });
         return { label: `visible ${describe(proof.target)}`, ok: true };
@@ -76,6 +119,7 @@ async function runProof(page: Page, site: StaticSite, proof: Proof, feature: Fea
 }
 
 function proofLabel(proof: Proof): string {
+  if (proof.kind === "river-flow") return "river flow";
   if (proof.kind === "visible" || proof.kind === "resolves") return `${proof.kind} ${describe(proof.target)}`;
   if (proof.kind === "flow") return `flow: ${proof.name}`;
   if (proof.kind === "count") return proof.what;

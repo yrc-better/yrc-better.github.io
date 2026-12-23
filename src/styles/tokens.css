@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
 
-  --cy-void: #030409;
-  --cy-bg: #06070d;
+  --cy-void: #05060a;
+  --cy-bg: #080b12;
   --cy-bg-raised: #0b0e18;
   --cy-panel: rgba(10, 13, 24, 0.78);
   --cy-panel-solid: #0c1020;
@@ -10,16 +10,16 @@
 
   --cy-yellow: #fcee0a;
   --cy-yellow-soft: rgba(252, 238, 10, 0.14);
-  --cy-cyan: #00f0ff;
+  --cy-cyan: #16f5ff;
   --cy-cyan-soft: rgba(0, 240, 255, 0.12);
   --cy-cyan-line: rgba(0, 240, 255, 0.22);
-  --cy-magenta: #ff2a6d;
+  --cy-magenta: #ff2669;
   --cy-magenta-soft: rgba(255, 42, 109, 0.14);
   --cy-violet: #8b5cff;
   --cy-violet-soft: rgba(139, 92, 255, 0.16);
   --cy-green: #3dff8b;
 
-  --cy-text: #e8f0ff;
+  --cy-text: #f0f5ff;
   --cy-text-dim: #a5b2cd;
   --cy-text-faint: #7887a8;
   --cy-on-accent: #05060a;
@@ -27,7 +27,15 @@
   --cy-line: rgba(147, 160, 189, 0.16);
   --cy-line-strong: rgba(147, 160, 189, 0.32);
   --cy-scanline: rgba(255, 255, 255, 0.025);
-  --cy-grid: rgba(0, 240, 255, 0.06);
+  --cy-grid: rgba(110, 155, 192, 0.055);
+  --cy-night: #030914;
+  --cy-shadow-left: rgba(2, 5, 13, .88);
+  --cy-veil: rgba(3, 8, 18, .5);
+  --cy-ink: #020409;
+  --cy-flare: #ff4864;
+  --cy-hero-paper: #f3f5f5;
+  --cy-dust: rgba(202, 251, 255, .42);
+  --cy-edge: rgba(126, 177, 210, .28);
   --cy-grid-floor: rgba(255, 42, 109, 0.35);
   --cy-shadow: rgba(0, 0, 0, 0.6);
   --cy-transparent: rgba(0, 0, 0, 0);
@@ -49,11 +57,15 @@
   --cy-cut: 14px;
   --cy-cut-sm: 8px;
   --cy-radius: 2px;
-  --cy-page: 1200px;
+  --cy-page: 1280px;
   --cy-prose: 760px;
-  --cy-header-h: 60px;
+  --cy-header-h: 70px;
 
   --cy-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --cy-fast: 140ms;
   --cy-slow: 420ms;
+}
+
+@media (max-width: 680px) {
+  :root { --cy-header-h: 58px; }
 }

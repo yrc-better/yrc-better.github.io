@@ -1,168 +1,206 @@
 ---
-import Icon, { type IconName } from "../../primitives/Icon.astro";
-import type { Tone } from "../../primitives/HudPanel.astro";
-import HudPanel from "../../primitives/HudPanel.astro";
-import { route } from "../../shared/url.ts";
+import { route, asset } from "../../shared/url.ts";
 import type { EntryKind } from "../../catalog/entries.ts";
+import Icon from "../../primitives/Icon.astro";
 
-type Props = {
-  counts: Record<EntryKind, number>;
-};
-
+type Props = { counts: Record<EntryKind, number> };
 const { counts } = Astro.props;
-
-const PORTALS: { label: string; desc: string; href: string; icon: IconName; tone: Tone; count: number; verb: string }[] = [
-  { label: "论文笔记", desc: "从问题、方法到实验，读懂一篇 AI 论文。", href: route("papers"), icon: "paper", tone: "yellow", count: counts.paper, verb: "查看" },
-  { label: "个人项目", desc: "自己做的小工具和能直接玩的网页游戏。", href: route("projects"), icon: "cube", tone: "magenta", count: counts.project, verb: "查看" },
-  { label: "博客随笔", desc: "代码笔记、租房经验和校园生活。", href: route("posts"), icon: "book", tone: "cyan", count: counts.post, verb: "浏览" },
+const sections = [
+  { label: "论文笔记", code: "PAPERS", path: "papers", kind: "paper", count: counts.paper, unit: "篇笔记" },
+  { label: "个人项目", code: "PROJECTS", path: "projects", kind: "project", count: counts.project, unit: "个项目" },
+  { label: "博客随笔", code: "BLOG", path: "posts", kind: "post", count: counts.post, unit: "篇随笔" },
 ];
 ---
-
 <section class="portals cy-container" aria-labelledby="portals-title">
   <h2 id="portals-title" class="cy-visually-hidden">内容分区</h2>
-  <ul class="portals__grid">
-    {
-      PORTALS.map((portal, i) => (
-        <li>
-          <HudPanel as="article" tone={portal.tone} interactive class="portal">
-            <div class={`portal__body portal__body--${portal.tone}`}>
-              <div class="portal__top">
-                <span class="portal__index">0{i + 1}</span>
-                <span class="portal__icon">
-                  <Icon name={portal.icon} size={26} />
-                </span>
-              </div>
-              <h3 class="portal__label">
-                <a href={portal.href}>{portal.label}</a>
-              </h3>
-              <p class="portal__desc">{portal.desc}</p>
-              <p class="portal__foot" aria-hidden="true">
-                <span>{String(portal.count).padStart(2, "0")} {portal.icon === "cube" ? "个项目" : "篇文章"}</span>
-                <span class="portal__go">{portal.verb} →</span>
-              </p>
-            </div>
-          </HudPanel>
-        </li>
-      ))
-    }
+  <ul>
+    {sections.map((item,i) => (
+      <li class={item.kind}>
+        <a href={route(item.path)} aria-label={item.label} class="portal">
+          <span class="art" aria-hidden="true" style={`background-image:url('${asset("art/sections.webp")}'); background-position:${i*50}% center`}></span>
+          <span class="code" aria-hidden="true"><b>0{i+1}</b> / {item.code}</span>
+          <span class="label">{item.label}</span>
+          <span class="meta">{String(item.count).padStart(2, "0")} {item.unit}<Icon name="arrow" size={19} /></span>
+          <i aria-hidden="true"></i>
+        </a>
+      </li>
+    ))}
   </ul>
 </section>
-
 <style>
   .portals {
-    margin-top: -48px;
-    position: relative;
-    z-index: 2;
+    margin-top: 32px;
   }
-
-  .portals__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+  ul {
     margin: 0;
     padding: 0;
     list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 24px);
   }
-
-  .portals__grid li { display: grid; }
-
-  .portal__body {
-    --portal-accent: var(--cy-cyan);
+  li {
+    --corner: polygon(0 0, calc(100% - 21px) 0, 100% 21px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+    --tone: var(--cy-yellow);
+    --tint: var(--cy-yellow-soft);
     position: relative;
+    isolation: isolate;
+    transition: transform 0.28s var(--cy-ease);
+  }
+  .project {
+    --tone: var(--cy-magenta);
+    --tint: var(--cy-magenta-soft);
+  }
+  .post {
+    --tone: var(--cy-cyan);
+    --tint: var(--cy-cyan-soft);
+  }
+  .portal {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(155px, 12vw, 185px);
+    padding: clamp(19px, 1.7vw, 28px) clamp(15px, 2vw, 30px);
     display: flex;
     flex-direction: column;
-    height: 100%;
-    padding: 24px 24px 20px;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(121deg, var(--tone), var(--cy-edge) 19%, var(--cy-edge) 67%, var(--tone));
+    clip-path: var(--corner);
   }
-
-  .portal__body--yellow {
-    --portal-accent: var(--cy-yellow);
-  }
-
-  .portal__body--magenta {
-    --portal-accent: var(--cy-magenta);
-  }
-
-  .portal__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-
-  .portal__index {
-    font-family: var(--cy-font-display);
-    font-size: 44px;
-    font-weight: 900;
-    line-height: 1;
-    color: var(--cy-transparent);
-    -webkit-text-stroke: 1px var(--portal-accent);
-    opacity: 0.7;
-  }
-
-  .portal__icon {
-    color: var(--portal-accent);
-  }
-
-  .portal__label {
-    margin: 22px 0 6px;
-    font-family: var(--cy-font-display);
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .portal__label a::after {
+  .portal::before,
+  .portal::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 1px;
+    clip-path: var(--corner);
+    z-index: -3;
   }
-
-  .portal__desc {
-    flex: 1;
-    margin: 0;
-    color: var(--cy-text-dim);
-    font-size: 15px;
+  .portal::before {
+    background: linear-gradient(110deg, var(--cy-transparent) 34%, var(--tint)), var(--cy-bg-raised);
   }
-
-  .portal__foot {
-    display: flex;
-    justify-content: space-between;
-    margin: 22px 0 0;
-    padding-top: 12px;
-    border-top: 1px dashed var(--cy-line-strong);
-    font-family: var(--cy-font-mono);
+  .portal::after {
+    background: radial-gradient(var(--tone) 0.8px, var(--cy-transparent) 1px) center/5px 5px;
+    mask-image: linear-gradient(112deg, var(--cy-transparent) 40%, var(--cy-void));
+    opacity: 0.18;
+  }
+  .code {
+    font: 600 12px var(--cy-font-mono);
+    letter-spacing: 0.12em;
+    color: var(--tone);
+  }
+  .code b {
     font-size: 13px;
+  }
+  .label {
+    font-size: clamp(22px, 1.85vw, 30px);
+    line-height: 1.4;
+    font-weight: 800;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cy-text-faint);
   }
-
-  .portal__go {
-    color: var(--portal-accent);
-    transition: transform var(--cy-fast) var(--cy-ease);
+  .meta {
+    display: flex;
+    align-items: center;
+    color: var(--cy-text-dim);
+    font: 500 13px var(--cy-font-mono);
+    gap: 18px;
+    letter-spacing: 0.05em;
   }
-
-  :global(.portal:hover) .portal__go {
-    transform: translateX(4px);
+  .meta :global(svg) {
+    color: var(--tone);
+    transition: transform 0.25s;
   }
-
-  :global(.portal:hover) .portal__index {
-    opacity: 1;
-    text-shadow: 0 0 18px var(--portal-accent);
+  .art {
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    width: min(37%, 142px);
+    aspect-ratio: 1;
+    transform: translateY(-50%) rotate(-4deg);
+    background-size: 300% 100%;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    z-index: -1;
+    transition:
+      transform 0.4s var(--cy-ease),
+      filter 0.3s;
   }
-
-  @media (max-width: 860px) {
-    .portals__grid {
-      grid-template-columns: 1fr;
+  .portal i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 27%;
+    height: 3px;
+    background: var(--tone);
+    transition: width 0.35s var(--cy-ease);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  }
+  li:is(:hover, :focus-within) {
+    transform: translateY(-4px);
+  }
+  .portal:is(:hover, :focus-visible) {
+    background: var(--tone);
+  }
+  .portal:is(:hover, :focus-visible) i {
+    width: 100%;
+  }
+  .portal:is(:hover, :focus-visible) .art {
+    transform: translateY(-52%) rotate(3deg) scale(1.08);
+    filter: drop-shadow(0 0 11px var(--tint));
+  }
+  .portal:is(:hover, :focus-visible) .meta :global(svg) {
+    transform: translateX(8px);
+  }
+  @media (max-width: 940px) {
+    .portals {
+      margin-top: 22px;
+    }
+    .portal {
+      padding: 19px 16px;
+      min-height: 134px;
+      gap: 9px;
+    }
+    .label {
+      font-size: 20px;
+    }
+    .art {
+      width: 36%;
+      right: 4%;
+    }
+    .code {
+      font-size: 11px;
+      letter-spacing: 0.055em;
+    }
+    .meta {
+      font-size: 12px;
+      gap: 9px;
     }
   }
-  @media (max-width: 600px) {
-    .portals__grid { gap: 14px; }
-    .portal__body { padding: 18px 20px 14px; }
-    .portal__index { font-size: 32px; }
-    .portal__label { margin: 10px 0 3px; font-size: 19px; }
-    .portal__foot { margin-top: 12px; padding-top: 8px; }
-    .portal__desc { font-size: 14px; }
+  @media (max-width: 700px) {
+    .portals {
+      margin-top: 17px;
+    }
+    ul {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .portal {
+      min-height: 112px;
+      padding: 16px 22px;
+      gap: 4px;
+    }
+    .label {
+      font-size: 21px;
+    }
+    .code {
+      letter-spacing: 0.12em;
+    }
+    .art {
+      width: 93px;
+      right: 8%;
+    }
+    .meta {
+      gap: 15px;
+    }
   }
 </style>

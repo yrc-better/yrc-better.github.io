@@ -1,8 +1,9 @@
 ---
+import { asset } from "../shared/url.ts";
 import GlitchText from "./GlitchText.astro";
 
 type Props = {
-  index: string;
+  index: "01 / papers" | "02 / projects" | "03 / posts";
   title: string;
   caption: string;
   count?: number;
@@ -10,9 +11,16 @@ type Props = {
 };
 
 const { index, title, caption, count, unit = "篇" } = Astro.props;
+const accents = {
+  "01 / papers": ["yellow", "0%"],
+  "02 / projects": ["magenta", "50%"],
+  "03 / posts": ["cyan", "100%"],
+} as const;
+const [tone, position] = accents[index];
 ---
 
-<header class="sh">
+<header class={`sh sh--${tone}`}>
+  <div class="sh__frame" aria-hidden="true"><div class="sh__art" style={`--object:url('${asset("art/sections.webp")}'); --location:${position}`}></div></div>
   <p class="sh__path" aria-hidden="true">
     <span class="sh__index">// {index}</span>
     <span class="sh__rule"></span>
@@ -24,7 +32,56 @@ const { index, title, caption, count, unit = "篇" } = Astro.props;
 
 <style>
   .sh {
-    padding: 56px 0 28px;
+    position: relative;
+    --accent: var(--cy-yellow);
+    --soft: var(--cy-yellow-soft);
+    padding: 54px 24% 44px 0;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--cy-line-strong);
+  }
+  .sh--magenta {
+    --accent: var(--cy-magenta);
+    --soft: var(--cy-magenta-soft);
+  }
+  .sh--cyan {
+    --accent: var(--cy-cyan);
+    --soft: var(--cy-cyan-soft);
+  }
+  .sh__frame {
+    position: absolute;
+    top: 50%;
+    right: 3%;
+    transform: translateY(-50%) rotate(-7deg);
+    aspect-ratio: 1;
+    width: clamp(115px, 13vw, 172px);
+    filter: drop-shadow(0 0 22px var(--soft));
+  }
+  .sh--magenta .sh__frame {
+    filter: drop-shadow(0 0 22px var(--soft)) opacity(0.95);
+  }
+  .sh__art {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    mask-image: var(--object);
+    mask-position: var(--location) center;
+    mask-size: 300% 100%;
+    mask-repeat: no-repeat;
+    mask-mode: luminance;
+    filter: brightness(1.2);
+  }
+  .sh--magenta .sh__art {
+    mask-image: var(--object), var(--object), var(--object), var(--object), var(--object), var(--object);
+  }
+  .sh::after {
+    position: absolute;
+    content: "";
+    background: var(--accent);
+    width: 92px;
+    height: 3px;
+    bottom: -2px;
+    left: 0;
+    transform: skewX(-35deg);
   }
 
   .sh__path {
@@ -36,13 +93,14 @@ const { index, title, caption, count, unit = "篇" } = Astro.props;
     font-size: 12px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--cy-yellow);
+    color: var(--accent);
   }
 
   .sh__rule {
+    max-width: 130px;
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, var(--cy-yellow), var(--cy-transparent));
+    background: linear-gradient(90deg, var(--accent), var(--cy-transparent));
   }
 
   .sh__count {
@@ -54,5 +112,25 @@ const { index, title, caption, count, unit = "篇" } = Astro.props;
     max-width: 60ch;
     color: var(--cy-text-dim);
     font-size: 16px;
+  }
+  @media (max-width: 680px) {
+    .sh {
+      padding: 36px 0 24px;
+      margin-bottom: 20px;
+    }
+    .sh__frame {
+      width: 76px;
+      top: 66px;
+      right: 0;
+    }
+    .sh__path {
+      max-width: calc(100% - 94px);
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.09em;
+    }
+    .sh__caption {
+      font-size: 15px;
+    }
   }
 </style>

@@ -79,7 +79,7 @@ img {
 }
 
 .cy-container {
-  width: min(100% - 40px, var(--cy-page));
+  width: min(100% - clamp(36px, 11.8vw, 220px), var(--cy-page));
   margin-inline: auto;
 }
 
@@ -87,14 +87,18 @@ img {
   font-family: var(--cy-font-mono);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
-  }
+@media (max-width: 960px) {
+  .cy-container { width: calc(100% - clamp(32px, 8vw, 70px)); }
 }
+
+:root:not([data-motion="on"]),
+:root:not([data-motion="on"]) *,
+:root:not([data-motion="on"]) *::before,
+:root:not([data-motion="on"]) *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+button:focus-visible, a:focus-visible { outline-offset: 3px; }

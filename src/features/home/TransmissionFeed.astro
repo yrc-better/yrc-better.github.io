@@ -12,21 +12,26 @@ const { items } = Astro.props;
 
 const KIND: Record<EntryKind, { label: string; tone: Tone }> = {
   paper: { label: "论文", tone: "yellow" },
-  post: { label: "博客", tone: "cyan" },
   project: { label: "项目", tone: "magenta" },
+  post: { label: "博客", tone: "cyan" },
 };
 ---
 
 <section class="feed cy-container" aria-labelledby="feed-title">
   <header class="feed__head">
     <h2 id="feed-title" class="feed__title">最近更新</h2>
-    <span class="feed__live" aria-hidden="true">● FEED</span>
+    <div class="filters" role="group" aria-label="筛选最近更新">
+      <button type="button" aria-label="全部" data-filter="all" aria-pressed="true">全部</button>
+      {(Object.keys(KIND) as EntryKind[]).filter((kind) => items.some(item => item.kind === kind)).map((kind) => (
+        <button type="button" aria-label={KIND[kind].label} data-filter={kind} aria-pressed="false">{KIND[kind].label}</button>
+      ))}
+    </div>
   </header>
 
   <ol class="feed__list">
     {
       items.map((item, i) => (
-        <li class={`feed__row feed__row--${KIND[item.kind].tone}`}>
+        <li data-kind={item.kind} class={`feed__row feed__row--${KIND[item.kind].tone}`}>
           <span class="feed__seq" aria-hidden="true">
             {String(i + 1).padStart(3, "0")}
           </span>
@@ -51,13 +56,13 @@ const KIND: Record<EntryKind, { label: string; tone: Tone }> = {
 
 <style>
   .feed {
-    margin-top: 72px;
+    margin-top: clamp(36px, 3.5vw, 60px);
   }
 
   .feed__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 14px;
@@ -74,19 +79,48 @@ const KIND: Record<EntryKind, { label: string; tone: Tone }> = {
   }
 
   .feed__title::before {
-    content: "// ";
-    color: var(--cy-magenta);
+    content: "";
+    display: inline-block;
+    background: repeating-linear-gradient(110deg, var(--cy-yellow) 0 5px, var(--cy-transparent) 5px 9px);
+    width: 26px;
+    height: 0.83em;
+    margin-right: 12px;
   }
 
-  .feed__live {
-    font-family: var(--cy-font-mono);
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--cy-magenta);
-    white-space: nowrap;
-    text-shadow: var(--cy-text-glow-magenta);
+  .filters {
+    display: flex;
+    gap: 5px;
   }
-
+  .filters button {
+    cursor: pointer;
+    font: 600 14px var(--cy-font-body);
+    color: var(--cy-text-dim);
+    border: 0;
+    padding: 8px 16px;
+    background: none;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  }
+  .filters button:is(:hover, :focus-visible) {
+    background: var(--cy-cyan-soft);
+    color: var(--cy-cyan);
+  }
+  .filters button[aria-pressed="true"] {
+    color: var(--cy-void);
+    background: var(--cy-yellow);
+  }
+  .feed__row[hidden] {
+    display: none;
+  }
+  @media (max-width: 540px) {
+    .filters {
+      margin-left: -2px;
+      gap: 1px;
+    }
+    .filters button {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+  }
   .feed__list {
     margin: 0;
     padding: 0;

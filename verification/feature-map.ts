@@ -52,7 +52,7 @@ export const LAYOUT_WIDTHS: readonly number[] = [320, 360, 414, 600, 768, 900, 1
 export const FEATURES: readonly Feature[] = [
   {
     id: "home",
-    title: "Home: hero, ID card, section portals, transmission feed",
+    title: "Home: illustrated hero, profile dialog, section portals and feed filters",
     page: "src/pages/index.astro",
     path: "",
     reach: "Open the site root, or click the SYNN//SPACE logo in the header from any page.",
@@ -63,7 +63,28 @@ export const FEATURES: readonly Feature[] = [
       { kind: "resolves", target: { role: "link", name: "个人项目", within: { role: "region", name: "内容分区" } } },
       { kind: "resolves", target: { role: "link", name: "博客随笔", within: { role: "region", name: "内容分区" } } },
       { kind: "count", selector: "section[aria-labelledby='feed-title'] li a", min: 3, what: "feed entries" },
-      { kind: "images-loaded", min: 1 },
+      { kind: "images-loaded", min: 2 },
+      {
+        kind: "flow",
+        name: "profile dialog opens and closes",
+        steps: [
+          { click: { role: "button", name: "关于我" } },
+          { expectVisible: { role: "dialog", name: "关于我" } },
+          { expectVisible: { role: "link", name: "邮箱" } },
+          { click: { role: "button", name: "关闭个人名片" } },
+          { expectPath: "" },
+        ],
+      },
+      {
+        kind: "flow",
+        name: "filter recent updates then show all",
+        steps: [
+          { click: { role: "button", name: "项目" } },
+          { expectVisible: { role: "link", name: "乐队模拟器" } },
+          { click: { role: "button", name: "全部" } },
+          { expectVisible: { role: "link", name: "Python 示例" } },
+        ],
+      },
     ],
   },
   {

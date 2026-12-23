@@ -43,7 +43,7 @@ const year = new Date().getUTCFullYear();
   .ftr {
     position: relative;
     z-index: 1;
-    margin-top: 96px;
+    margin-top: clamp(60px, 6vw, 90px);
     border-top: 1px solid var(--cy-line);
     background: var(--cy-void);
   }
@@ -115,7 +115,7 @@ const year = new Date().getUTCFullYear();
   }
 
   .ftr__slash {
-    color: var(--cy-magenta);
+    color: var(--cy-yellow);
   }
 
   .ftr__meta a {

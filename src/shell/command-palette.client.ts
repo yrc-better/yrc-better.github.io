@@ -55,7 +55,7 @@ if (dialog && input && list && empty) {
   dialog.querySelector("[data-command-close]")?.addEventListener("click", () => dialog.close());
 
   document.addEventListener("keydown", (event) => {
-    if (event.isComposing) return;
+    if (event.isComposing || document.querySelector("dialog[open]:not(#command-palette)")) return;
     const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]");
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();

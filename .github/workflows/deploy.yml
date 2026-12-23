@@ -1,26 +1,61 @@
-name: 还原中文博客源码
+name: 发布个人博客
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  import:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - name: 校验并导入站点源码
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: 检查并构建中文博客
         run: |
-          echo '59546df7af3921c6c1d5f36dd9aef810fe9815ffc74711d66bd62ea687a65713  synn-source.zip' | sha256sum -c -
-          test ! -e src
-          python3 -m zipfile -e synn-source.zip .
-          test -s src/pages/index.astro
-          test -s package-lock.json
-          git rm synn-source.zip
-          git add -- .
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m '迁移原有文章、图片和项目，启用中文界面与根路径'
-          git push origin HEAD:main
+          npm ci
+          npm run check
+          npm run build
+      - uses: actions/checkout@v6
+        with:
+          repository: yrc-better/stay-for-the-encore
+          ref: dfe2dd6d102e8585e12e4243345412f7534294ae
+          path: .build/band
+          persist-credentials: false
+      - name: 构建并嵌入乐队模拟器
+        working-directory: .build/band
+        env:
+          VITE_BASE_PATH: /projects/band-simulator/
+          VITE_PUBLIC_SITE_URL: https://yrc-better.github.io/projects/band-simulator/
+        run: |
+          npm ci
+          npm run build:blog
+          test -s dist/client/index.html
+          cp -R dist/client/. "$GITHUB_WORKSPACE/dist/projects/band-simulator/"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

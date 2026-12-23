@@ -59,7 +59,7 @@ const { counts } = Astro.props;
     overflow: hidden;
     position: relative;
     background: var(--cy-night);
-    --h: clamp(502px, 39vw, 690px);
+    --h: clamp(502px, 39vw, 760px);
   }
   .skyline,
   .skyline > *,
@@ -75,17 +75,17 @@ const { counts } = Astro.props;
     margin-inline: auto;
     max-width: 2100px;
     overflow: hidden;
-    --anchor: 38%;
+    --anchor: 61%;
   }
   .skyline > * {
     object-fit: cover;
-    object-position: var(--anchor) top;
+    object-position: var(--anchor) center;
   }
   .veil {
     z-index: -1;
     background:
-      linear-gradient(0deg, var(--cy-shadow-left), var(--cy-transparent) 16%),
-      linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 30%, var(--cy-transparent) 57%);
+      linear-gradient(0deg, var(--cy-veil), var(--cy-transparent) 13%),
+      linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 38%, var(--cy-transparent) 57%);
   }
   .veil::after {
     content: "";
@@ -384,7 +384,7 @@ const { counts } = Astro.props;
     }
     .skyline {
       height: var(--frame);
-      --anchor: 76%;
+      --anchor: 79%;
       mask-image: linear-gradient(to bottom, var(--cy-ink) 86%, var(--cy-transparent));
     }
     .veil {

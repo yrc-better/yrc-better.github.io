@@ -3,9 +3,12 @@ import { frameLoop, type Cancel } from "../../primitives/motion/schedule.client.
 type Ink = CanvasRenderingContext2D;
 const width = 2001;
 const height = 786;
-const axis = 1195;
-const shore = 546;
-const half = 105;
+const axis = 1203;
+const shore = 529;
+const wake = 578;
+const handrail = 620;
+const pavement = 742;
+const half = 90;
 const palette = [
   [255, 25, 120],
   [150, 86, 255],
@@ -14,14 +17,18 @@ const palette = [
   [255, 166, 59],
 ] as const;
 
-function towerRadius(y: number) {
-  if (y < 165) return 22;
-  if (y < 244) return 49;
-  if (y < 388) return 29;
-  if (y < 469) return 55;
-  if (y < 528) return 75;
-  if (y < shore) return 0;
-  return y < 612 ? 92 : 78;
+function lightMask(x: number, y: number) {
+  const distance = Math.abs(x);
+  if (y >= shore) return (half - distance) / 32;
+  if (y >= 501) return 0;
+  if (y >= 435) {
+    const leg = 14 + (y - 435) * (x < 0 ? 0.57 : 0.49);
+    return Math.max(15 - distance, 8 - Math.abs(distance - leg)) / 3;
+  }
+  if (y >= 380) return (35 - Math.hypot(x, y - 408)) / 3;
+  if (y >= 258) return (20 - distance) / 4;
+  if (y >= 203) return (38 - distance) / 5;
+  return (18 - distance) / 5;
 }
 
 function towerLights(plate: HTMLImageElement) {
@@ -42,15 +49,15 @@ function towerLights(plate: HTMLImageElement) {
     frame.data.set(original.data);
     const data = frame.data;
     for (let y = 0; y < height; y++) {
-      const radius = towerRadius(y);
-      for (let x = -radius; x < radius; x++) {
+      for (let x = -half; x < half; x++) {
         const i = (y * panel.width + half + x) * 4;
         const r = data[i] ?? 0;
         const g = data[i + 1] ?? 0;
         const b = data[i + 2] ?? 0;
-        const light = (r - g) / 255;
+        const light = (r - g - 2 * Math.max(0, g - b)) / 255;
         if (light <= 0.035 || r < b * 0.86) continue;
-        const weight = Math.min(1, (radius - Math.abs(x)) / (y >= shore ? 27 : 6), light * 5);
+        const weight = Math.min(1, lightMask(x, y), light * 5);
+        if (weight <= 0) continue;
         data[i] = r + weight * (g + red * light - r);
         data[i + 1] = g + weight * green * light;
         data[i + 2] = b + weight * (g + blue * light - b);
@@ -62,7 +69,7 @@ function towerLights(plate: HTMLImageElement) {
 }
 
 function lightShow(c: Ink, panels: HTMLCanvasElement[], t: number) {
-  const position = t / 3.25;
+  const position = t / 4.5;
   const index = Math.floor(position);
   const from = panels[index % panels.length];
   const to = panels[(index + 1) % panels.length];
@@ -79,12 +86,12 @@ function lightShow(c: Ink, panels: HTMLCanvasElement[], t: number) {
   c.save();
   c.globalCompositeOperation = "lighter";
   for (const [x, y, size] of [
-    [1192, 13, 23],
-    [1193, 117, 27],
-    [1194, 206, 82],
-    [1196, 432, 96],
+    [1200, 60, 17],
+    [1201, 155, 23],
+    [1202, 230, 60],
+    [axis, 408, 62],
   ] as const) {
-    const pulse = y === 13 ? Math.pow(0.5 + 0.5 * Math.sin(t * 3.2), 5) : 0.72 + 0.28 * Math.sin(t * 2.1 - y * 0.01);
+    const pulse = y === 60 ? Math.pow(0.5 + 0.5 * Math.sin(t * 3.2), 5) : 0.6 + 0.2 * Math.sin(t * 1.6 - y * 0.01);
     const bloom = c.createRadialGradient(x, y, 0, x, y, size);
     bloom.addColorStop(0, `rgba(${color},${0.37 * pulse})`);
     bloom.addColorStop(0.55, `rgba(${color},${0.16 * pulse})`);
@@ -92,13 +99,13 @@ function lightShow(c: Ink, panels: HTMLCanvasElement[], t: number) {
     c.fillStyle = bloom;
     c.fillRect(x - size, y - size, size * 2, size * 2);
   }
-  for (let i = 0; i < 76; i++) {
-    const y = shore + random(i + 14) * 62;
-    const x = axis + 104 * (random(i + 333) - 0.5) + Math.sin(t * 1.6 + i) * 13;
-    const glow = 0.5 + 0.48 * Math.sin(i * 3.7 + t * (1.5 + random(i) * 2));
-    c.globalAlpha = glow * 0.46;
-    c.fillStyle = i % 4 ? `rgb(${color})` : "#f7fbff";
-    c.fillRect(x - 9, y, 3 + random(i + 99) * 29, 1 + random(i + 449));
+  for (const reflection of reflections) {
+    c.fillStyle = reflection.color ?? `rgb(${color})`;
+    for (const wave of reflection.waves) {
+      const phase = wave.phase + t * wave.speed;
+      c.globalAlpha = 0.28 * Math.pow(0.5 + 0.5 * Math.sin(phase), 2);
+      c.fillRect(wave.x + 7 * Math.sin(phase * 0.6), wave.y, wave.length, wave.thickness);
+    }
   }
   c.restore();
 }
@@ -108,28 +115,53 @@ const random = (index: number) => {
   return n - Math.floor(n);
 };
 
+const reflections = [
+  { x: 898, color: "#ff597a" },
+  { x: axis, color: null },
+  { x: 1315, color: "#96deff" },
+  { x: 1520, color: "#ffb25a", top: wake },
+  { x: 1880, color: "#ffab96" },
+].map(({ x, color, top = shore }) => ({
+  color,
+  waves: Array.from({ length: 54 }, (_, index) => {
+    const k = index + x;
+    const y = top + random(k + 14) * (handrail - top - 2);
+    const depth = (y - shore) / (handrail - shore);
+    return {
+      x: x + (random(k + 333) - 0.5) * (54 + 42 * depth) - 6,
+      y,
+      length: 3 + random(k + 99) * (7 + 12 * depth),
+      thickness: 0.7 + depth,
+      phase: k * 3.7,
+      speed: 1.4 + random(k) * 2,
+    };
+  }),
+}));
+
 const layers = [
-  { count: 385, thickness: 0.85, length: 16, speed: 730, color: "#a3def34d" },
-  { count: 216, thickness: 1.2, length: 29, speed: 972, color: "#a3e8ff63" },
-  { count: 79, thickness: 1.68, length: 51, speed: 1270, color: "#e3faff78" },
-].map(({ count, thickness, length, speed, color }, layer) => ({
+  { count: 360, thickness: 0.75, length: 12, speed: 650, color: "#a3def337", from: shore, to: handrail },
+  { count: 185, thickness: 1.1, length: 23, speed: 920, color: "#a3e8ff4f", from: wake, to: handrail - 2 },
+  { count: 65, thickness: 1.55, length: 38, speed: 1180, color: "#e3faff60", from: pavement + 3, to: height },
+].map(({ count, thickness, length, speed, color, from, to }, layer) => ({
   thickness,
   color,
   drops: Array.from({ length: count }, (_, i) => {
     const k = 1000 * layer + i;
-    const bottom = shore + random(k + 462) * (height - shore);
+    const bottom = from + random(k + 462) * (to - from);
     const velocity = speed * (0.84 + random(k + 258) * 0.32);
     return {
       seed: random(k + 635),
       phase: random(k + 139),
       length: length * (0.65 + random(k + 977) * 0.67),
-      tilt: 0.245 + random(k + 331) * 0.07,
+      tilt: 0.16 + random(k + 331) * 0.06,
       bottom,
       velocity,
       period: (bottom + 90) / velocity + 0.32,
     };
   }),
 }));
+
+const splashes = layers.slice(1).flatMap((layer) => layer.drops);
 
 function landingX(seed: number, tick: number) {
   return random(seed + Math.floor(tick)) * (width + 290) - 238;
@@ -153,14 +185,14 @@ function downpour(c: Ink, t: number) {
     }
     c.stroke();
   }
-  for (const d of layers[1]?.drops ?? []) {
+  for (const d of splashes) {
     const tick = t / d.period + d.phase;
     const age = 1 - ((1 - (tick - Math.floor(tick))) * d.period) / 0.32;
     if (age <= 0) continue;
     const x = landingX(d.seed, tick);
-    const depth = (d.bottom - shore) / (height - shore);
-    const radius = (2 + age * 16) * (0.45 + depth);
-    c.globalAlpha = (1 - age) * 0.78;
+    const depth = d.bottom >= pavement ? 1 : 0.34;
+    const radius = (2 + age * 16) * depth;
+    c.globalAlpha = (1 - age) * 0.65 * depth;
     c.strokeStyle = "#bbf4ff";
     c.lineWidth = 0.8 + 0.55 * depth;
     c.beginPath();

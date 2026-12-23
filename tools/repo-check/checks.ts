@@ -148,6 +148,21 @@ export const CHECKS: Check[] = [
     },
   },
   {
+    id: "skyline-framing",
+    why: "At the widest homepage layout, a short or top-aligned cover can crop the Bund railing down to a single bar.",
+    fix: "Center the image and rain canvas vertically. Adjust the hero height or skyline max-width so the tower tip and railing base both fit.",
+    run: () => {
+      const file = "src/features/home/HomeHero.astro";
+      const hero = read(file);
+      const frameWidth = Number(/\.skyline\s*\{[^}]*max-width:\s*(\d+)px/.exec(hero)?.[1]);
+      const frameHeight = Number(/--h:\s*clamp\([^)]*,\s*(\d+)px\)/.exec(hero)?.[1]);
+      const [, width, height] = /<canvas data-rain width="(\d+)" height="(\d+)"/.exec(hero) ?? [];
+      const crop = (Number(height) - frameHeight * Number(width) / frameWidth) / 2;
+      const centered = /object-position:\s*var\(--anchor\) center/.test(hero);
+      return centered && crop < 60 && Number(height) - crop >= 742 ? [] : [{ file }];
+    },
+  },
+  {
     id: "buttons-have-labels",
     why: "Buttons decorated with icons and <kbd> hints get unstable accessible names, and an empty name when text is hidden on mobile. Verification found this once; it must not come back.",
     fix: 'Give every <button> an explicit aria-label="…", and describe shortcuts with aria-keyshortcuts.',

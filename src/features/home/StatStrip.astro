@@ -1,20 +1,17 @@
 ---
-import { SITE } from "../../shared/site.ts";
-import { daysBetween } from "../../shared/dates.ts";
-import type { EntryKind } from "../../catalog/entries.ts";
+import type { EntryCounts } from "../../catalog/entries.ts";
 
 type Props = {
-  counts: Record<EntryKind, number>;
+  counts: EntryCounts;
 };
 
 const { counts } = Astro.props;
-const uptime = daysBetween(new Date(SITE.onlineSince), new Date());
 
 const STATS = [
   { label: "论文笔记", value: counts.paper },
   { label: "个人项目", value: counts.project },
   { label: "博客随笔", value: counts.post },
-  { label: "开博天数", value: uptime, since: SITE.onlineSince },
+  { label: "笔记总数", value: counts.notes, hint: "包含论文笔记和博客中归为「笔记」的文章" },
 ];
 ---
 
@@ -22,9 +19,9 @@ const STATS = [
   <dl class="stats__grid">
     {
       STATS.map((stat) => (
-        <div class="stats__cell">
+        <div class="stats__cell" title={stat.hint}>
           <dt>{stat.label}</dt>
-          <dd data-days-since={stat.since}>{String(stat.value).padStart(2, "0")}</dd>
+          <dd>{String(stat.value).padStart(2, "0")}</dd>
         </div>
       ))
     }

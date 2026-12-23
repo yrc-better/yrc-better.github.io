@@ -52,7 +52,7 @@ export const LAYOUT_WIDTHS: readonly number[] = [320, 360, 414, 600, 768, 900, 1
 export const FEATURES: readonly Feature[] = [
   {
     id: "home",
-    title: "Home: illustrated hero, profile dialog, section portals and feed filters",
+    title: "Home: animated Bund promenade, profile dialog, section portals and feed filters",
     page: "src/pages/index.astro",
     path: "",
     reach: "Open the site root, or click the SYNN//SPACE logo in the header from any page.",
@@ -63,7 +63,9 @@ export const FEATURES: readonly Feature[] = [
       { kind: "resolves", target: { role: "link", name: "个人项目", within: { role: "region", name: "内容分区" } } },
       { kind: "resolves", target: { role: "link", name: "博客随笔", within: { role: "region", name: "内容分区" } } },
       { kind: "count", selector: "section[aria-labelledby='feed-title'] li a", min: 3, what: "feed entries" },
-      { kind: "images-loaded", min: 2 },
+      { kind: "images-loaded", min: 3 },
+      { kind: "count", selector: "canvas[data-promenade][width][height]", min: 1, max: 1, what: "initialized promenade" },
+      { kind: "count", selector: "dialog dt:has-text('笔记总数') + dd", min: 1, max: 1, what: "note total" },
       {
         kind: "flow",
         name: "profile dialog opens and closes",

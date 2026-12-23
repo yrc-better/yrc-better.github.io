@@ -19,5 +19,4 @@ export const SITE = {
     github: "https://github.com/yrc-better",
   },
   repo: "https://github.com/yrc-better/yrc-better.github.io",
-  onlineSince: "2025-08-14",
 } as const;

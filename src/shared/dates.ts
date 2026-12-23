@@ -1,5 +1,3 @@
-const DAY_MS = 86_400_000;
-
 export function formatDate(date: Date): string {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, "0");
@@ -9,10 +7,6 @@ export function formatDate(date: Date): string {
 
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
-}
-
-export function daysBetween(from: Date, to: Date): number {
-  return Math.max(0, Math.floor((to.getTime() - from.getTime()) / DAY_MS));
 }
 
 export function newestFirst<T extends { data: { date: Date } }>(a: T, b: T): number {

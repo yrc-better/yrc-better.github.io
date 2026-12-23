@@ -8,12 +8,8 @@ import type { EntryCounts } from "../../catalog/entries.ts";
 type Props = { counts: EntryCounts };
 const { counts } = Astro.props;
 ---
-<section class="hero" aria-labelledby="hero-title" data-sky>
-  <div class="bund" aria-hidden="true">
-    <img class="city" src={asset("art/bund.webp")} width="2001" height="786" fetchpriority="high" alt="" />
-    <img data-walker src={asset("art/rebecca.webp")} width="800" height="800" fetchpriority="high" alt="" hidden />
-    <canvas data-promenade></canvas>
-  </div>
+<section class="hero" aria-labelledby="hero-title">
+  <img class="hero__art" src={asset("art/shanghai.webp")} width="1983" height="793" fetchpriority="high" alt="" />
   <div class="veil" aria-hidden="true"></div>
   <div class="hero__inner cy-container">
     <div class="hero__copy">
@@ -38,7 +34,7 @@ const { counts } = Astro.props;
       <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="2" fill="none">
         <path d="M12 22 6 14a8 8 0 1 1 12 0Z"/><circle cx="12" cy="9" r="2.5"/>
       </svg>
-      <span>上海 · 外滩</span><span class="geo__sep">//</span><span data-clock>UTC+8</span>
+      <span>上海</span><span class="geo__sep">//</span><span data-clock>UTC+8</span>
       <i></i>
     </div>
   </div>
@@ -62,28 +58,24 @@ const { counts } = Astro.props;
     background: var(--cy-night);
     --h: clamp(502px, 39vw, 690px);
   }
-  .bund, .city, canvas, .veil {
+  .hero__art,
+  .veil {
     position: absolute;
     inset: 0;
     pointer-events: none;
     width: 100%;
     height: 100%;
   }
-  .bund {
-    z-index: -2;
-    overflow: hidden;
-    max-width: 2180px;
-    margin-inline: auto;
-  }
-  .city {
+  .hero__art {
+    z-index: -4;
     object-fit: cover;
-    object-position: 65% center;
+    object-position: 65% 25%;
   }
   .veil {
-    z-index: -1;
+    z-index: -3;
     background:
-      linear-gradient(0deg, var(--cy-veil), var(--cy-transparent) 11%),
-      linear-gradient(90deg, var(--cy-shadow-left) 0%, var(--cy-shadow-left) 19%, var(--cy-title-veil) 36%, var(--cy-transparent) 55%);
+      linear-gradient(0deg, var(--cy-shadow-left), var(--cy-transparent) 16%),
+      linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 30%, var(--cy-transparent) 57%);
   }
   .veil::after {
     content: "";
@@ -215,12 +207,12 @@ const { counts } = Astro.props;
   }
   .geo {
     position: absolute;
-    bottom: clamp(16px, 1.3vw, 29px);
+    bottom: 32px;
     right: 0;
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 4px 12px 4px 17px;
+    padding: 7px 13px 7px 19px;
     clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
     color: var(--cy-text);
     font: 600 12px/1.5 var(--cy-font-mono);
@@ -321,17 +313,12 @@ const { counts } = Astro.props;
   .identity :global(.hud__label) {
     right: 60px;
   }
-  @media (min-width: 1757px) {
-    .city {
-      object-fit: fill;
+  @media (min-width: 1880px) {
+    .hero__art {
+      object-position: 62% 20%;
     }
     .veil {
-      background: linear-gradient(90deg, var(--cy-night) 5%, var(--cy-shadow-left) 31%, var(--cy-title-veil) 42%, var(--cy-transparent) 56%);
-    }
-  }
-  @media (min-width: 2181px) {
-    .bund {
-      mask-image: linear-gradient(90deg, var(--cy-transparent), var(--cy-ink) 15% 91%, var(--cy-transparent));
+      background: linear-gradient(90deg, var(--cy-night), var(--cy-veil) 42%, var(--cy-transparent) 61%);
     }
   }
   @media (max-width: 1100px) {
@@ -342,8 +329,11 @@ const { counts } = Astro.props;
       font-size: 16px;
       letter-spacing: 0.03em;
     }
+    .hero__art {
+      object-position: 58% 25%;
+    }
     .veil {
-      background: linear-gradient(90deg, var(--cy-shadow-left), var(--cy-title-veil) 39%, var(--cy-transparent) 56%);
+      background: linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 40%, var(--cy-transparent) 63%);
     }
   }
   @media (max-width: 840px) {
@@ -374,27 +364,29 @@ const { counts } = Astro.props;
       width: 139px;
       gap: 9px;
     }
+    .hero__art {
+      object-position: 57% 25%;
+    }
   }
   @media (max-width: 690px) {
     .hero {
-      --frame: clamp(300px, 90vw, 475px);
+      --h: clamp(590px, 130vw, 728px);
     }
     .hero__inner {
-      min-height: 0;
-      padding-top: calc(var(--frame) - 12px);
+      align-items: end;
     }
-    .bund {
-      height: var(--frame);
-      mask-image: linear-gradient(180deg, var(--cy-ink) 89%, var(--cy-transparent));
-    }
-    .city {
-      width: auto;
-      max-width: none;
-      left: 35%;
-      transform: translateX(-59.7%);
+    .hero__art {
+      height: 74%;
+      object-position: 69% 10%;
     }
     .veil {
-      background: none;
+      background: linear-gradient(
+        0deg,
+        var(--cy-night) 0 28%,
+        var(--cy-shadow-left) 40%,
+        var(--cy-veil) 53%,
+        var(--cy-transparent) 66%
+      );
     }
     .hero__copy {
       width: 100%;

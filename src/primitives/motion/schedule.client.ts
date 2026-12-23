@@ -24,3 +24,20 @@ export function typeOut(element: HTMLElement, text: string, charsPerSecond = 22)
   }, 1000 / charsPerSecond);
   return () => window.clearInterval(handle);
 }
+
+export function frameLoop(draw: (seconds: number) => void, fps: number): Cancel {
+  const period = 1000 / fps;
+  let then = performance.now();
+  let due = then + period;
+  let next = 0;
+  function frame(now: number): void {
+    if (now >= due - 1) {
+      draw(Math.min(now - then, 80) / 1000);
+      then = now;
+      due = Math.max(due + period, now + period * 0.5);
+    }
+    next = requestAnimationFrame(frame);
+  }
+  next = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(next);
+}

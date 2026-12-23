@@ -1,3 +1,8 @@
+import { mountSkyline } from "./skyline.client.ts";
+
+const skyline = document.querySelector<HTMLElement>("[data-skyline]");
+if (skyline) mountSkyline(skyline);
+
 const about = document.querySelector<HTMLDialogElement>("#about-me");
 document.querySelector("[data-about-open]")?.addEventListener("click", () => about?.showModal());
 about?.addEventListener("click", (event) => {

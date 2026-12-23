@@ -1,0 +1,26 @@
+name: 还原中文博客源码
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+      - name: 校验并导入站点源码
+        run: |
+          echo '59546df7af3921c6c1d5f36dd9aef810fe9815ffc74711d66bd62ea687a65713  synn-source.zip' | sha256sum -c -
+          test ! -e src
+          python3 -m zipfile -e synn-source.zip .
+          test -s src/pages/index.astro
+          test -s package-lock.json
+          git rm synn-source.zip
+          git add -- .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '迁移原有文章、图片和项目，启用中文界面与根路径'
+          git push origin HEAD:main

@@ -115,7 +115,6 @@ export function copyEditor(initial: Document<Copy>, notify: () => void) {
       [data-copy]:empty { display: inline-block; min-height: 1em; }
       [data-copy]:hover, [data-copy][data-selected] { outline: 1px dashed var(--cy-cyan); }
       [data-copy]:focus { outline: 2px solid var(--cy-cyan); background: var(--cy-cyan-soft); }
-      [data-copy="read"]:is(:hover,:focus) { outline-color: var(--cy-ink); }
     `;
     doc.head.append(style);
     doc.addEventListener("keydown", event => {

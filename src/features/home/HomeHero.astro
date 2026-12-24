@@ -1,7 +1,7 @@
 ---
 import { COPY, SITE } from "../../shared/site.ts";
 import Icon from "../../primitives/Icon.astro";
-import { asset, route } from "../../shared/url.ts";
+import { asset } from "../../shared/url.ts";
 import IdCard from "./IdCard.astro";
 import type { EntryCounts } from "../../catalog/entries.ts";
 type Props = { counts: EntryCounts };
@@ -25,8 +25,8 @@ const { counts } = Astro.props;
       </div>
       <IdCard />
       <div class="actions">
-        <a class="read" href={route("papers")}>
-          <span data-copy="read">{COPY.read}</span><Icon name="arrow" size={21} />
+        <a class="read" href={SITE.author.scholar} target="_blank" rel="noopener noreferrer">
+          <span data-copy="read">{COPY.read}</span><Icon name="external" size={21} />
         </a>
         <a href={SITE.author.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={20} /> GitHub</a>
         <a href={`mailto:${SITE.author.email}`}><Icon name="mail" size={20} /> 邮箱</a>

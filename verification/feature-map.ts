@@ -92,7 +92,12 @@ export const FEATURES: readonly Feature[] = [
       { kind: "count", selector: ".hero [data-copy='bio']:visible", min: 1, max: 1, what: "inline author bio" },
       { kind: "visible", target: { role: "link", name: "邮箱" } },
       { kind: "visible", target: { role: "link", name: "GitHub", within: { role: "main" } } },
-      { kind: "resolves", target: { role: "link", copy: "read" } },
+      { kind: "visible", target: { role: "link", copy: "read" } },
+      {
+        kind: "count",
+        selector: ".hero a[href='https://scholar.google.com/citations?user=VC9IyakAAAAJ&hl=zh-CN'][target='_blank']:visible",
+        min: 1, max: 1, what: "Google Scholar profile opens in a new tab",
+      },
       { kind: "visible", target: { role: "navigation", name: "主导航" } },
       { kind: "resolves", target: { role: "link", copy: "paperTitle", within: { role: "region", name: "内容分区" } } },
       { kind: "resolves", target: { role: "link", copy: "projectTitle", within: { role: "region", name: "内容分区" } } },

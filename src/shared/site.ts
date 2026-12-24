@@ -21,6 +21,7 @@ export const SITE = {
     ],
     bio: copy.bio,
     email: copy.email,
+    scholar: "https://scholar.google.com/citations?user=VC9IyakAAAAJ&hl=zh-CN",
     github: copy.github,
   },
   repo: "https://github.com/yrc-better/yrc-better.github.io",

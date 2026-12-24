@@ -1,6 +1,6 @@
 {
   "tagline": "SYNN 的个人博客",
-  "intro": "读 AI 论文，写代码，记录在复旦的日常。",
+  "intro": "AI 爱好者",
   "read": "阅读笔记",
   "about": "关于我",
   "updates": "最近更新",
@@ -21,7 +21,7 @@
   "paperCaption": "读人工智能论文时，我会把问题、推导和实验结果写在这里。",
   "projectTitle": "个人项目",
   "projectCaption": "从一个想法到可以亲手玩的作品。",
-  "postTitle": "博客随笔",
+  "postTitle": "博文随笔",
   "postCaption": "写下学过的东西，也留一点位置给生活。",
   "credit": "使用 Astro 构建",
   "source": "本站源码 ↗",

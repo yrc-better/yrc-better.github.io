@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import type { EntryCounts } from "../../catalog/entries.ts";
 
 type Props = {
@@ -8,9 +9,9 @@ type Props = {
 const { counts } = Astro.props;
 
 const STATS = [
-  { label: "论文笔记", value: counts.paper },
-  { label: "个人项目", value: counts.project },
-  { label: "博客随笔", value: counts.post },
+  { label: COPY.paperTitle, value: counts.paper },
+  { label: COPY.projectTitle, value: counts.project },
+  { label: COPY.postTitle, value: counts.post },
   { label: "笔记总数", value: counts.notes, hint: "包含论文笔记和博客中归为「笔记」的文章" },
 ];
 ---

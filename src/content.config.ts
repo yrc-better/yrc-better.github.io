@@ -1,34 +1,18 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { papersSchema, postsSchema } from "./shared/article.ts";
 
 const ENTRY_PATTERN = "*/index.md";
 
-const tags = z.array(z.string().min(1)).max(8).default([]);
-
 const papers = defineCollection({
   loader: glob({ pattern: ENTRY_PATTERN, base: "./src/content/papers" }),
-  schema: z.object({
-    title: z.string().min(1),
-    subtitle: z.string().min(1),
-    description: z.string().min(20),
-    date: z.coerce.date(),
-    tags,
-    affiliations: z.string().optional(),
-    code: z.url().optional(),
-    paper: z.url().optional(),
-  }),
+  schema: papersSchema,
 });
 
 const posts = defineCollection({
   loader: glob({ pattern: ENTRY_PATTERN, base: "./src/content/posts" }),
-  schema: z.object({
-    title: z.string().min(1),
-    description: z.string().min(10),
-    date: z.coerce.date(),
-    category: z.enum(["life", "notes"]),
-    tags,
-  }),
+  schema: postsSchema,
 });
 
 const projects = defineCollection({

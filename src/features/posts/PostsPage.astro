@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import BaseLayout from "../../shell/BaseLayout.astro";
 import SectionHeading from "../../primitives/SectionHeading.astro";
 import { formatDate, isoDate } from "../../shared/dates.ts";
@@ -15,9 +16,9 @@ const groups = (Object.keys(POST_CATEGORIES) as Post["data"]["category"][])
   .filter((group) => group.posts.length > 0);
 ---
 
-<BaseLayout title="博客随笔" description="SYNN 的学习笔记与生活随笔。" active="posts">
+<BaseLayout title={COPY.postTitle} description="SYNN 的学习笔记与生活随笔。" active="posts">
   <div class="cy-container">
-    <SectionHeading index="03 / posts" title="博客随笔" caption="写下学过的东西，也留一点位置给生活。" count={posts.length} />
+    <SectionHeading index="03 / posts" title={COPY.postTitle} caption={COPY.postCaption} count={posts.length} />
 
     {
       groups.map((group) => (

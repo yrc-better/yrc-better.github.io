@@ -1,3 +1,4 @@
+import { verifyEditor } from "./admin.ts";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Browser, Page } from "playwright";
@@ -81,6 +82,9 @@ async function riverFlow(page: Page): Promise<Check> {
 async function runProof(page: Page, site: StaticSite, proof: Proof, feature: Feature, shotDir: string): Promise<Check> {
   try {
     switch (proof.kind) {
+      case "studio-publish":
+        page.setDefaultTimeout(EXPECT_TIMEOUT);
+        return await verifyEditor(page);
       case "river-flow":
         return await riverFlow(page);
       case "visible": {
@@ -119,6 +123,7 @@ async function runProof(page: Page, site: StaticSite, proof: Proof, feature: Fea
 }
 
 function proofLabel(proof: Proof): string {
+  if (proof.kind === "studio-publish") return "publish from dashboard with mock GitHub";
   if (proof.kind === "river-flow") return "river flow";
   if (proof.kind === "visible" || proof.kind === "resolves") return `${proof.kind} ${describe(proof.target)}`;
   if (proof.kind === "flow") return `flow: ${proof.name}`;
@@ -153,7 +158,7 @@ async function verifyFeature(browser: Browser, site: StaticSite, feature: Featur
     checks.push({ label: `${tag} no horizontal overflow`, ok: overflow <= 1, detail: `${overflow}px` });
 
     if (viewportName === "desktop") {
-      for (const proof of feature.proves.filter((p) => p.kind !== "flow")) checks.push(await runProof(page, site, proof, feature, shotDir));
+      for (const proof of feature.proves.filter((p) => p.kind !== "flow" && p.kind !== "studio-publish")) checks.push(await runProof(page, site, proof, feature, shotDir));
       const hrefs = await page.$$eval("a[href]:not([href^='#'])", (anchors) => anchors.map((a) => (a as HTMLAnchorElement).href));
       for (const href of hrefs) {
         if (href.startsWith(site.origin)) seenLinks.add(href.split("#")[0] ?? href);
@@ -169,7 +174,7 @@ async function verifyFeature(browser: Browser, site: StaticSite, feature: Featur
     await context.close();
   }
 
-  for (const proof of feature.proves.filter((p) => p.kind === "flow")) {
+  for (const proof of feature.proves.filter((p) => p.kind === "flow" || p.kind === "studio-publish")) {
     const context = await newContext(browser, VIEWPORTS.desktop, true);
     const page = await context.newPage();
     const watched = watch(page, site.origin);

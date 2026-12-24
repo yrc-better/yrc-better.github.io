@@ -3,7 +3,7 @@ import BaseLayout from "../../shell/BaseLayout.astro";
 import Chip from "../../primitives/Chip.astro";
 import Icon from "../../primitives/Icon.astro";
 import { formatDate, isoDate } from "../../shared/dates.ts";
-import { SITE } from "../../shared/site.ts";
+import { COPY, SITE } from "../../shared/site.ts";
 import { route } from "../../shared/url.ts";
 import { renderEntry, type Article } from "../../catalog/entries.ts";
 import { readingMinutes } from "../../catalog/reading-time.ts";
@@ -36,7 +36,7 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
   <div class="article cy-container">
     <header class="head">
       <nav class="crumbs" aria-label="当前位置">
-        <a href={route()}>首页</a>
+        <a href={route()}>{COPY.home}</a>
         <span aria-hidden="true">/</span>
         <a href={route(section.key)}>{section.label}</a>
         <span aria-hidden="true">/</span>

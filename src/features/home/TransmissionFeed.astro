@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import Chip from "../../primitives/Chip.astro";
 import type { Tone } from "../../primitives/HudPanel.astro";
 import { formatDate, isoDate } from "../../shared/dates.ts";
@@ -19,7 +20,7 @@ const KIND: Record<EntryKind, { label: string; tone: Tone }> = {
 
 <section class="feed cy-container" aria-labelledby="feed-title">
   <header class="feed__head">
-    <h2 id="feed-title" class="feed__title">最近更新</h2>
+    <h2 id="feed-title" class="feed__title" data-copy="updates">{COPY.updates}</h2>
     <div class="filters" role="group" aria-label="筛选最近更新">
       <button type="button" aria-label="全部" data-filter="all" aria-pressed="true">全部</button>
       {(Object.keys(KIND) as EntryKind[]).filter((kind) => items.some(item => item.kind === kind)).map((kind) => (

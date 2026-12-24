@@ -16,6 +16,7 @@ const accents = {
   "02 / projects": ["magenta", "50%"],
   "03 / posts": ["cyan", "100%"],
 } as const;
+const copyKey = { "01 / papers": "paper", "02 / projects": "project", "03 / posts": "post" }[index];
 const [tone, position] = accents[index];
 ---
 
@@ -26,8 +27,8 @@ const [tone, position] = accents[index];
     <span class="sh__rule"></span>
     {count !== undefined && <span class="sh__count">{String(count).padStart(2, "0")} {unit}</span>}
   </p>
-  <GlitchText as="h1" size="page" text={title} />
-  <p class="sh__caption">{caption}</p>
+  <GlitchText as="h1" size="page" text={title} copyKey={copyKey + "Title"} />
+  <p class="sh__caption" data-copy={copyKey + "Caption"}>{caption}</p>
 </header>
 
 <style>

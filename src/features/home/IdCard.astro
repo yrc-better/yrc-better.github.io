@@ -15,18 +15,18 @@ import avatar from "./avatar.jpg";
     </div>
 
     <div class="id__info">
-      <h2 class="id__name">{SITE.author.name}</h2>
+      <h2 class="id__name" data-copy="author">{SITE.author.name}</h2>
       <dl class="id__fields">
         {
           SITE.author.profile.map((field) => (
             <div>
               <dt>{field.label}</dt>
-              <dd>{field.value}</dd>
+              <dd data-copy={field.key}>{field.value}</dd>
             </div>
           ))
         }
       </dl>
-      <p class="id__bio">{SITE.author.bio}</p>
+      <p class="id__bio" data-copy="bio">{SITE.author.bio}</p>
       <div class="id__links">
         <a href={`mailto:${SITE.author.email}`}><Icon name="mail" size={15} /> 邮箱</a>
         <a href={SITE.author.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={15} /> GitHub</a>

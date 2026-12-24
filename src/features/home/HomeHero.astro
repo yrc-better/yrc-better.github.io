@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import Icon from "../../primitives/Icon.astro";
 import { asset, route } from "../../shared/url.ts";
 import Wordmark from "./Wordmark.astro";
@@ -19,17 +20,17 @@ const { counts } = Astro.props;
       <div class="eyebrow">
         <span class="online" lang="en"><i></i>SYS.ONLINE</span>
         <span class="rule"></span>
-        <span>SYNN 的个人博客</span>
+        <span data-copy="tagline">{COPY.tagline}</span>
       </div>
       <Wordmark />
-      <p class="intro">读 <strong>AI</strong> 论文，写代码，记录在复旦的日常。<span aria-hidden="true"></span></p>
+      <p class="intro"><span data-copy="intro">{COPY.intro.split(/(\bAI\b)/).map((part) => part === "AI" ? <strong>{part}</strong> : part)}</span><span aria-hidden="true"></span></p>
       <div class="actions">
         <a class="read" href={route("papers")}>
-          <span>阅读笔记</span><Icon name="arrow" size={21} />
+          <span data-copy="read">{COPY.read}</span><Icon name="arrow" size={21} />
         </a>
-        <button class="about" type="button" aria-label="关于我" data-about-open aria-controls="about-me" aria-haspopup="dialog">
+        <button class="about" type="button" aria-label={COPY.about} data-about-open aria-controls="about-me" aria-haspopup="dialog">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2H1v6m20-6h2v6M3 22H1v-6m20 6h2v-6M6 19v-2l2-3h8l2 3v2"/><circle cx="12" cy="8" r="3.2"/></svg>
-          关于我
+          <span data-copy="about">{COPY.about}</span>
         </button>
       </div>
     </div>
@@ -43,7 +44,7 @@ const { counts } = Astro.props;
   </div>
   <div class="cutline" aria-hidden="true"></div>
 </section>
-<dialog id="about-me" class="identity" aria-label="关于我">
+<dialog id="about-me" class="identity" aria-label={COPY.about}>
   <div class="identity__inner">
     <form method="dialog"><button aria-label="关闭个人名片" class="close" type="submit">×</button></form>
     <IdCard />
@@ -137,7 +138,7 @@ const { counts } = Astro.props;
   .intro strong {
     font: 700 0.96em var(--cy-font-display);
   }
-  .intro span {
+  .intro span[aria-hidden] {
     display: inline-block;
     transform: translateY(2px);
     width: 0.46em;

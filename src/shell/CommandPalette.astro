@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../shared/site.ts";
 import { listFeed, type EntryKind } from "../catalog/entries.ts";
 import { route } from "../shared/url.ts";
 
@@ -18,10 +19,10 @@ const KIND_LABEL: Record<Command["kind"], string> = {
 };
 
 const pages: Command[] = [
-  { id: "page-home", kind: "page", title: "首页", hint: "~/", href: route() },
-  { id: "page-papers", kind: "page", title: "论文笔记", hint: "~/papers", href: route("papers") },
-  { id: "page-projects", kind: "page", title: "个人项目", hint: "~/projects", href: route("projects") },
-  { id: "page-posts", kind: "page", title: "博客随笔", hint: "~/posts", href: route("posts") },
+  { id: "page-home", kind: "page", title: COPY.home, hint: "~/", href: route() },
+  { id: "page-papers", kind: "page", title: COPY.paperTitle, hint: "~/papers", href: route("papers") },
+  { id: "page-projects", kind: "page", title: COPY.projectTitle, hint: "~/projects", href: route("projects") },
+  { id: "page-posts", kind: "page", title: COPY.postTitle, hint: "~/posts", href: route("posts") },
 ];
 
 const entries: Command[] = (await listFeed()).map((item) => ({

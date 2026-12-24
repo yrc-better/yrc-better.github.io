@@ -1,0 +1,11 @@
+---
+import Dashboard from "../../features/admin/Dashboard.astro";
+import { listPosts, listPapers } from "../../catalog/entries.ts";
+import { isoDate } from "../../shared/dates.ts";
+
+const entries = [...await listPosts(), ...await listPapers()]
+  .map(entry => ({ kind: entry.collection, slug: entry.id, title: entry.data.title, date: isoDate(entry.data.date) }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<Dashboard entries={entries} />

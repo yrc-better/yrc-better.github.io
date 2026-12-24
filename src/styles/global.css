@@ -31,6 +31,8 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+[data-copy] { overflow-wrap: anywhere; }
+
 a {
   color: inherit;
   text-decoration: none;

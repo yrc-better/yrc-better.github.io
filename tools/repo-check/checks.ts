@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { slugPattern } from "../../src/shared/slug.ts";
 import { FEATURES } from "../../verification/feature-map.ts";
 import { REPO_ROOT, blocks, lineAt, read, trackedFiles, workingFiles } from "./files.ts";
 
@@ -15,7 +16,7 @@ export type Check = {
 const TOKENS_FILE = "src/styles/tokens.css";
 const ALLOWED_MARKDOWN = new Set(["README.md", "AGENTS.md"]);
 const COLLECTIONS = ["papers", "posts", "projects"];
-const SLUG = "[a-z0-9\\p{Script=Han}]+(?:-[a-z0-9\\p{Script=Han}]+)*";
+const SLUG = slugPattern.source.slice(1, -1);
 const CONTENT_FILE = new RegExp(
   `^src/content/(${COLLECTIONS.join("|")})/${SLUG}/(index\\.md|images/[^/]+\\.(png|jpe?g|webp|gif|svg))$`,
   "u",

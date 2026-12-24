@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import ArticlePage from "../../features/reading/ArticlePage.astro";
 import { listPosts, neighbours, postHref, type Post } from "../../catalog/entries.ts";
 
@@ -26,4 +27,4 @@ type Props = {
 const { post, newer, older } = Astro.props;
 ---
 
-<ArticlePage entry={post} section={{ key: "posts", label: "博客随笔" }} newer={newer} older={older} />
+<ArticlePage entry={post} section={{ key: "posts", label: COPY.postTitle }} newer={newer} older={older} />

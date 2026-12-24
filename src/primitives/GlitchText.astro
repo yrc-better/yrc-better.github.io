@@ -4,12 +4,13 @@ type Props = {
   as?: "h1" | "h2" | "p" | "span";
   size?: "hero" | "page" | "inline";
   id?: string;
+  copyKey?: string;
 };
 
-const { text, as: Tag = "span", size = "inline", id } = Astro.props;
+const { text, as: Tag = "span", size = "inline", id, copyKey } = Astro.props;
 ---
 
-<Tag class:list={["glitch", `glitch--${size}`]} data-text={text} id={id}>{text}</Tag>
+<Tag class:list={["glitch", `glitch--${size}`]} data-text={text} data-copy={copyKey} id={id}>{text}</Tag>
 
 <style>
   .glitch {

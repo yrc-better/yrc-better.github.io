@@ -1,0 +1,12 @@
+@import "../../styles/tokens.css";
+@import "katex/dist/katex.min.css";
+
+body { color: var(--cy-text); font: 15px/1.95 var(--cy-font-body); margin: 0 24px 24px; overflow-wrap: anywhere; }
+body > :first-child { margin-top: 0; }
+h2 { font-size: 21px; border-bottom: 1px solid var(--cy-line); padding-bottom: 6px; }
+h3, a { color: var(--cy-cyan); }
+pre, blockquote { padding: 12px; border-left: 2px solid var(--cy-yellow); background: var(--cy-void); margin-inline: 0; }
+pre, .katex-display, table { display: block; overflow: auto; }
+td, th { border: 1px solid var(--cy-line); padding: 6px; }
+img { max-width: 100%; max-height: 480px; object-fit: contain; }
+.empty { border: 1px dashed var(--cy-line-strong); padding: 30px 20px; color: var(--cy-text-dim); text-align: center; }

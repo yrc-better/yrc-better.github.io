@@ -1,0 +1,166 @@
+---
+import "./style.css";
+import { fields, groups, type Summary } from "./fields.ts";
+import { illustrations } from "../../catalog/illustrations.ts";
+import { SITE } from "../../shared/site.ts";
+type Props = { entries: Summary[] };
+const { entries } = Astro.props;
+const icons = {
+  text: "M4 7V4h16v3M12 4v16M8 20h8",
+  article: "M6 3h9l4 4v14H5V3zM14 3v6h5M9 13h6M9 17h6",
+  desktop: "M2 4h20v13H2zM12 17v3M8 21h8",
+  phone: "M6 2h12v20H6zM11 19h2",
+  open: "M15 3h6v6M21 3 10 14M10 5H4v15h15v-6",
+  save: "M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-7h10v7",
+  undo: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3",
+  pen: "M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4",
+  image: "M3 4h18v16H3zM3 17l5-5 4 4 4-4 5 5M9 9a1.25 1.25 0 1 1-2.5 0A1.25 1.25 0 1 1 9 9z",
+  plus: "M12 4v16M4 12h16",
+  import: "M4 15v5h16v-5M12 3v12M7 8l5-5 5 5",
+};
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob: https://raw.githubusercontent.com; font-src 'self' data:; frame-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />}
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="../favicon.svg" />
+    <title>博客管理 · SYNN Studio</title>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      {Object.entries(icons).map(([name,d]) => <symbol id={"i-" + name} viewBox="0 0 24 24"><path d={d} /></symbol>)}
+    </defs></svg>
+    <header class="topbar">
+      <div class="brand"><img src="../favicon.svg" width="34" height="34" alt="" /> SYNN <b>//</b> STUDIO</div>
+      <nav aria-label="管理工具">
+        <button aria-label="页面文案" data-view="copy" aria-pressed="true"><svg><use href="#i-text"/></svg>页面文案</button>
+        <button aria-label="文章管理" data-view="article" aria-pressed="false"><svg><use href="#i-article"/></svg>文章管理</button>
+      </nav>
+      <a class="visit" href="../" target="_blank" rel="noopener">查看博客 <svg><use href="#i-open"/></svg></a>
+      <button type="button" id="connect" aria-label="连接 GitHub">连接 GitHub</button>
+    </header>
+    <main>
+      <div class="actions">
+        <h1 id="title">页面文案</h1>
+        <span class="status" role="status" id="status">正在加载</span>
+        <button class="reset" type="button" id="undo" aria-label="撤销本次更改" disabled><svg><use href="#i-undo"/></svg>还原</button>
+        <button class="primary" id="save" type="button" aria-label="发布到 GitHub" aria-keyshortcuts="Meta+S Control+S" disabled><svg><use href="#i-save"/></svg>发布到 GitHub</button>
+      </div>
+      <div role="alert" hidden id="error"></div>
+      <div hidden id="receipt" role="status">已提交到 main，GitHub Pages 正在更新。<a id="commit" target="_blank" rel="noopener"></a> · <a href={SITE.repo + "/actions"} target="_blank" rel="noopener">查看部署 ↗</a></div>
+      <section class="workspace" id="copy" aria-label="编辑页面文案">
+        <div class="panel stage">
+          <div class="bar">
+            <span class="live"><i></i>实时预览</span>
+            <span id="route">yrc-better.github.io/</span>
+            <div class="modes">
+              <button type="button" data-size="wide" aria-pressed="true" aria-label="桌面预览" title="桌面预览"><svg><use href="#i-desktop"/></svg></button>
+              <button type="button" data-size="phone" aria-pressed="false" aria-label="手机预览" title="手机预览"><svg><use href="#i-phone"/></svg></button>
+            </div>
+          </div>
+          <div id="canvas"><iframe id="site" title="博客实时预览"></iframe></div>
+          <div class="hint"><svg><use href="#i-pen"/></svg>点击预览中的文字直接修改，也可以在文案面板里编辑。</div>
+        </div>
+        <div class="panel inspector">
+          <div class="groups">{groups.map((group,i) =>
+            <button type="button" aria-label={group.name} data-group={i} aria-pressed={i === 0 ? "true" : "false"}>{group.name}</button>
+          )}</div>
+          <form id="labels">
+            {groups.map((group,i) =>
+              <div class="fields" hidden={i !== 0}>
+                {group.keys.map(key => {
+                  const [label, limit] = fields[key];
+                  return <label class:list={{ half: ["read","about","home","papers","projects","posts","grade","focus"].includes(key) }}>
+                    <span>{label}<small aria-hidden="true" data-meter={key}></small></span>
+                    {limit >= 70 && key !== "github" && key !== "email"
+                      ? <textarea aria-label={label} name={key} required maxlength={limit} rows={limit >= 140 ? 4 : 3}></textarea>
+                      : <input aria-label={label} name={key} required type={key === "email" ? "email" : key === "github" ? "url" : "text"} maxlength={limit} />}
+                  </label>;
+                })}
+              </div>
+            )}
+          </form>
+        </div>
+      </section>
+      <section id="article" class="articles" aria-label="管理文章" hidden>
+        <aside class="panel library">
+          <div class="bar"><strong>文章库</strong><small id="count"></small></div>
+          <div class="library-tools">
+            <button class="add" id="new" aria-label="新建文章"><svg><use href="#i-plus"/></svg>新建文章</button>
+            <button id="import" aria-label="导入 Markdown" title="导入 Markdown 和配图"><svg><use href="#i-import"/></svg>导入</button>
+            <input id="md" type="file" accept=".md,.markdown,.png,.jpg,.jpeg,.webp,.gif" hidden multiple />
+          </div>
+          <div id="list" data-illustrations={JSON.stringify(await illustrations())} data-entries={JSON.stringify(entries)}></div>
+        </aside>
+        <form id="editor" class="panel">
+          <div class="bar">
+            <strong>撰写文章</strong>
+            <select id="kind" aria-label="文章栏目" name="kind"><option value="posts">博客随笔</option><option value="papers">论文笔记</option></select>
+          </div>
+          <div class="edit-inner">
+            <input id="headline" name="title" required placeholder="输入文章标题" aria-label="文章标题" />
+            <textarea name="description" rows="2" required aria-label="文章摘要" placeholder="摘要，至少 10 个字" minlength="10"></textarea>
+            <div class="pair">
+              <label>发布日期<input name="date" type="date" required /></label>
+              <label id="category">文章分类<select name="category"><option value="life">生活</option><option value="notes">笔记</option></select></label>
+              <label id="subtitle" hidden>论文副标题<input name="subtitle" /></label>
+            </div>
+            <details id="more">
+              <summary>文章地址、标签<span id="extra" hidden>与论文链接</span></summary>
+              <div class="pair">
+                <label>文章短名<input name="slug" required maxlength="75" placeholder="根据标题生成" /></label>
+                <label>标签<input name="tags" placeholder="逗号分隔，最多 8 个" /></label>
+              </div>
+              <div id="references" hidden>
+                <label>作者单位<input name="affiliations" /></label>
+                <label>论文链接<input name="paper" type="url" /></label>
+                <label>代码链接<input name="code" type="url" /></label>
+              </div>
+            </details>
+            <div class="writing" id="drop">
+              <div class="format">
+                <button type="button" data-format="heading" title="二级标题" aria-label="二级标题">H2</button>
+                <button type="button" data-format="bold" title="加粗" aria-label="加粗"><b>B</b></button>
+                <button type="button" data-format="quote" title="引用" aria-label="引用">❞</button>
+                <button type="button" data-format="list" title="列表" aria-label="列表">☷</button>
+                <button type="button" data-format="code" title="代码" aria-label="代码">&lt;/&gt;</button>
+                <button type="button" id="image" aria-label="上传图片"><svg><use href="#i-image"/></svg>上传图片</button>
+                <input type="file" hidden id="files" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
+              </div>
+              <textarea name="body" id="body" rows="12" aria-label="文章正文" placeholder="开始写作，或将 Markdown 和图片拖到这里…" required></textarea>
+              <div id="pending" aria-live="polite" hidden></div>
+              <div class="hint">支持拖入或粘贴图片，发布时一并上传。<small id="length"></small></div>
+            </div>
+          </div>
+        </form>
+        <div class="panel reader">
+          <div class="bar"><span class="live"><i></i>文章预览</span><a href="../" id="read" target="_blank" rel="noopener" hidden>打开文章 ↗</a></div>
+          <h2 id="preview-title">未命名文章</h2>
+          <div id="byline"></div>
+          <iframe id="markdown" sandbox="allow-same-origin" title="文章排版预览"></iframe>
+        </div>
+      </section>
+      <footer><span>SYNN <b>//</b> MAIN</span> 预览仅在当前页面生效。发布会提交到 GitHub 并自动更新网站。</footer>
+    </main>
+    <dialog id="auth" aria-labelledby="auth-title">
+      <form id="signin">
+        <div class="bar"><strong id="auth-title">连接 GitHub</strong><button type="button" aria-label="关闭连接窗口" id="close-auth">×</button></div>
+        <div class="login">
+          <p>仅授权 <b>yrc-better.github.io</b> 这一个仓库，设置 <b>Contents</b> 为 <b>Read and write</b>。</p>
+          <a href="https://github.com/settings/personal-access-tokens/new?name=SYNN+Studio&amp;contents=write&amp;expires_in=30" target="_blank" rel="noopener noreferrer">创建细粒度令牌 ↗</a>
+          <label>GitHub 令牌<input required id="token" type="password" placeholder="仅在这里输入令牌" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+          <p>令牌仅用于当前页面，刷新或断开即清除。只向 GitHub API 发送，切勿发到聊天中。</p>
+          <p role="alert" id="auth-error" hidden></p>
+          <button class="primary" type="submit" aria-label="验证并连接">验证并连接</button>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      import "./editor.client.ts";
+    </script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import BaseLayout from "../../shell/BaseLayout.astro";
 import SectionHeading from "../../primitives/SectionHeading.astro";
 import HudPanel from "../../primitives/HudPanel.astro";
@@ -10,9 +11,9 @@ import { readingMinutes } from "../../catalog/reading-time.ts";
 const papers = await listPapers();
 ---
 
-<BaseLayout title="论文笔记" description="SYNN 的人工智能论文精读笔记。" active="papers">
+<BaseLayout title={COPY.paperTitle} description="SYNN 的人工智能论文精读笔记。" active="papers">
   <div class="cy-container">
-    <SectionHeading index="01 / papers" title="论文笔记" caption="读人工智能论文时，我会把问题、推导和实验结果写在这里。" count={papers.length} />
+    <SectionHeading index="01 / papers" title={COPY.paperTitle} caption={COPY.paperCaption} count={papers.length} />
 
     <ol class="papers">
       {

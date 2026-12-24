@@ -1,6 +1,6 @@
 ---
 import { listFeed } from "../catalog/entries.ts";
-import { SITE } from "../shared/site.ts";
+import { COPY, SITE } from "../shared/site.ts";
 import { formatDate } from "../shared/dates.ts";
 
 const feed = await listFeed();
@@ -32,9 +32,9 @@ const year = new Date().getUTCFullYear();
       <span>© {year} {SITE.author.name}</span>
     </p>
     <p class="ftr__meta">
-      <span>使用 Astro 构建</span>
-      <a href={SITE.repo} target="_blank" rel="noopener noreferrer">本站源码 ↗</a>
-      <a href={`mailto:${SITE.author.email}`}>联系我</a>
+      <span data-copy="credit">{COPY.credit}</span>
+      <a href={SITE.repo} target="_blank" rel="noopener noreferrer" data-copy="source">{COPY.source}</a>
+      <a href={`mailto:${SITE.author.email}`} data-copy="contact">{COPY.contact}</a>
     </p>
   </div>
 </footer>

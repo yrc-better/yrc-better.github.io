@@ -1,3 +1,4 @@
+import { COPY } from "../../src/shared/site.ts";
 import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 import type { Target } from "../../verification/feature-map.ts";
 
@@ -42,11 +43,12 @@ function roleOptions(name: string | RegExp | undefined, level?: number): RoleOpt
 
 export function locate(page: Page, target: Target): Locator {
   const scope = target.within ? page.getByRole(target.within.role, roleOptions(target.within.name)).first() : page;
-  return scope.getByRole(target.role, roleOptions(target.name, target.level));
+  return scope.getByRole(target.role, roleOptions(target.copy ? COPY[target.copy] : target.name, target.level));
 }
 
 export function describe(target: Target): string {
-  const name = target.name === undefined ? "" : ` "${String(target.name)}"`;
+  const text = target.copy ? COPY[target.copy] : target.name;
+  const name = text === undefined ? "" : ` "${String(text)}"`;
   const within = target.within ? ` in ${target.within.role}${target.within.name ? ` "${target.within.name}"` : ""}` : "";
   return `${target.role}${target.level ? `(h${target.level})` : ""}${name}${within}`;
 }

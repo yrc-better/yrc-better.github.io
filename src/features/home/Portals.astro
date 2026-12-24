@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import { route, asset } from "../../shared/url.ts";
 import type { EntryKind } from "../../catalog/entries.ts";
 import Icon from "../../primitives/Icon.astro";
@@ -6,9 +7,9 @@ import Icon from "../../primitives/Icon.astro";
 type Props = { counts: Record<EntryKind, number> };
 const { counts } = Astro.props;
 const sections = [
-  { label: "论文笔记", code: "PAPERS", path: "papers", kind: "paper", count: counts.paper, unit: "篇笔记" },
-  { label: "个人项目", code: "PROJECTS", path: "projects", kind: "project", count: counts.project, unit: "个项目" },
-  { label: "博客随笔", code: "BLOG", path: "posts", kind: "post", count: counts.post, unit: "篇随笔" },
+  { key: "paperTitle", label: COPY.paperTitle, code: "PAPERS", path: "papers", kind: "paper", count: counts.paper, unit: "篇笔记" },
+  { key: "projectTitle", label: COPY.projectTitle, code: "PROJECTS", path: "projects", kind: "project", count: counts.project, unit: "个项目" },
+  { key: "postTitle", label: COPY.postTitle, code: "BLOG", path: "posts", kind: "post", count: counts.post, unit: "篇随笔" },
 ];
 ---
 <section class="portals cy-container" aria-labelledby="portals-title">
@@ -19,7 +20,7 @@ const sections = [
         <a href={route(item.path)} aria-label={item.label} class="portal">
           <span class="art" aria-hidden="true" style={`background-image:url('${asset("art/sections.webp")}'); background-position:${i*50}% center`}></span>
           <span class="code" aria-hidden="true"><b>0{i+1}</b> / {item.code}</span>
-          <span class="label">{item.label}</span>
+          <span class="label" data-copy={item.key}>{item.label}</span>
           <span class="meta">{String(item.count).padStart(2, "0")} {item.unit}<Icon name="arrow" size={19} /></span>
           <i aria-hidden="true"></i>
         </a>

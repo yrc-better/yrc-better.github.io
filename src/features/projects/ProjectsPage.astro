@@ -1,4 +1,5 @@
 ---
+import { COPY } from "../../shared/site.ts";
 import BaseLayout from "../../shell/BaseLayout.astro";
 import SectionHeading from "../../primitives/SectionHeading.astro";
 import HudPanel from "../../primitives/HudPanel.astro";
@@ -18,12 +19,12 @@ const projects = await Promise.all(
 );
 ---
 
-<BaseLayout title="个人项目" description="SYNN 的个人项目、开源代码与网页游戏。" active="projects">
+<BaseLayout title={COPY.projectTitle} description="SYNN 的个人项目、开源代码与网页游戏。" active="projects">
   <div class="cy-container">
     <SectionHeading
       index="02 / projects"
-      title="个人项目"
-      caption="从一个想法到可以亲手玩的作品。"
+      title={COPY.projectTitle}
+      caption={COPY.projectCaption}
       count={projects.length}
       unit="个"
     />

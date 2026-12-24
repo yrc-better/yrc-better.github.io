@@ -12,7 +12,7 @@ export type Role =
   | "combobox"
   | "status";
 
-export type Target = { role: Role; name?: string | RegExp; level?: 1 | 2 | 3; within?: { role: Role; name?: string } };
+export type Target = { role: Role; copy?: "paperTitle" | "projectTitle" | "postTitle" | "about" | "search"; name?: string | RegExp; level?: 1 | 2 | 3; within?: { role: Role; name?: string } };
 
 export type Step =
   | { press: string }
@@ -27,6 +27,7 @@ export type Proof =
   | { kind: "count"; selector: string; min: number; max?: number; what: string }
   | { kind: "images-loaded"; min: number }
   | { kind: "river-flow" }
+  | { kind: "studio-publish" }
   | { kind: "flow"; name: string; steps: Step[] };
 
 export type Feature = {
@@ -52,6 +53,33 @@ export const LAYOUT_WIDTHS: readonly number[] = [320, 360, 414, 600, 768, 900, 1
 
 export const FEATURES: readonly Feature[] = [
   {
+    id: "admin",
+    title: "SYNN Studio: edit site copy and prepare illustrated posts",
+    page: "src/pages/admin/index.astro",
+    path: "admin/",
+    reach: "Open /admin/ directly. Publishing requires GitHub write access to this repository.",
+    proves: [
+      { kind: "visible", target: { role: "button", name: "连接 GitHub" } },
+      { kind: "visible", target: { role: "region", name: "编辑页面文案" } },
+      { kind: "studio-publish" },
+      { kind: "count", selector: "#save:disabled", min: 1, max: 1, what: "publish initially disabled" },
+      {
+        kind: "flow", name: "open article editor and prepare images", steps: [
+          { click: { role: "button", name: "文章管理" } },
+          { expectVisible: { role: "button", name: "上传图片" } },
+          { expectVisible: { role: "button", name: "导入 Markdown" } },
+        ],
+      },
+      {
+        kind: "flow", name: "enter personal card editor", steps: [
+          { click: { role: "button", name: "名片" } },
+          { expectVisible: { role: "button", name: "手机预览" } },
+          { click: { role: "button", name: "手机预览" } },
+        ],
+      },
+    ],
+  },
+  {
     id: "home",
     title: "Home: rainy Shanghai skyline, profile dialog, section portals and feed filters",
     page: "src/pages/index.astro",
@@ -60,9 +88,9 @@ export const FEATURES: readonly Feature[] = [
     proves: [
       { kind: "visible", target: { role: "heading", level: 1, name: "synn's space" } },
       { kind: "visible", target: { role: "navigation", name: "主导航" } },
-      { kind: "resolves", target: { role: "link", name: "论文笔记", within: { role: "region", name: "内容分区" } } },
-      { kind: "resolves", target: { role: "link", name: "个人项目", within: { role: "region", name: "内容分区" } } },
-      { kind: "resolves", target: { role: "link", name: "博客随笔", within: { role: "region", name: "内容分区" } } },
+      { kind: "resolves", target: { role: "link", copy: "paperTitle", within: { role: "region", name: "内容分区" } } },
+      { kind: "resolves", target: { role: "link", copy: "projectTitle", within: { role: "region", name: "内容分区" } } },
+      { kind: "resolves", target: { role: "link", copy: "postTitle", within: { role: "region", name: "内容分区" } } },
       { kind: "count", selector: "section[aria-labelledby='feed-title'] li a", min: 3, what: "feed entries" },
       { kind: "images-loaded", min: 2 },
       { kind: "count", selector: "[data-skyline] img[src$='art/huangpu.webp?v=cel']", min: 1, max: 1, what: "Shanghai animation background" },
@@ -74,8 +102,8 @@ export const FEATURES: readonly Feature[] = [
         kind: "flow",
         name: "profile dialog opens and closes",
         steps: [
-          { click: { role: "button", name: "关于我" } },
-          { expectVisible: { role: "dialog", name: "关于我" } },
+          { click: { role: "button", copy: "about" } },
+          { expectVisible: { role: "dialog", copy: "about" } },
           { expectVisible: { role: "link", name: "邮箱" } },
           { click: { role: "button", name: "关闭个人名片" } },
           { expectPath: "" },
@@ -127,7 +155,7 @@ export const FEATURES: readonly Feature[] = [
         kind: "flow",
         name: "header button opens the palette and escape closes it",
         steps: [
-          { click: { role: "button", name: "搜索", within: { role: "banner" } } },
+          { click: { role: "button", copy: "search", within: { role: "banner" } } },
           { expectVisible: { role: "combobox", name: "搜索全站" } },
           { type: "zzzz-no-such-node" },
           { expectVisible: { role: "status" } },
@@ -144,7 +172,7 @@ export const FEATURES: readonly Feature[] = [
     path: "papers/",
     reach: "Header nav → 01 Papers, or the Papers portal on the home page.",
     proves: [
-      { kind: "visible", target: { role: "heading", level: 1, name: "论文笔记" } },
+      { kind: "visible", target: { role: "heading", level: 1, copy: "paperTitle" } },
       { kind: "resolves", target: { role: "link", name: "潜在同策略蒸馏" } },
     ],
   },
@@ -171,7 +199,7 @@ export const FEATURES: readonly Feature[] = [
     path: "posts/",
     reach: "Header nav → 03 Blog, or the Blog portal on the home page.",
     proves: [
-      { kind: "visible", target: { role: "heading", level: 1, name: "博客随笔" } },
+      { kind: "visible", target: { role: "heading", level: 1, copy: "postTitle" } },
       { kind: "resolves", target: { role: "link", name: "复旦江湾研0租房经验（芳草寓）" } },
       { kind: "resolves", target: { role: "link", name: "Python 示例" } },
     ],
@@ -206,7 +234,7 @@ export const FEATURES: readonly Feature[] = [
     path: "projects/",
     reach: "Header nav → 02 Projects, or the Projects portal on the home page.",
     proves: [
-      { kind: "visible", target: { role: "heading", level: 1, name: "个人项目" } },
+      { kind: "visible", target: { role: "heading", level: 1, copy: "projectTitle" } },
       { kind: "resolves", target: { role: "link", name: "立即游玩：乐队模拟器" } },
     ],
   },

@@ -1,4 +1,5 @@
 import { fields, groups, type Copy, type Document, type Field } from "./fields.ts";
+import { profileBreaks } from "../../shared/site.ts";
 import { buttons, byId, shortcut } from "./ui.client.ts";
 import { publish, copyFile } from "./github.ts";
 
@@ -36,7 +37,13 @@ export function copyEditor(initial: Document<Copy>, notify: () => void) {
     field.closest("label")?.classList.toggle("changed", value !== saved.value[key]);
     const node = editable(key);
     if (!node) return;
-    if (node.textContent !== value) node.textContent = value;
+    if ((key === "focus" || key === "bio") && node !== node.ownerDocument.activeElement) {
+      node.replaceChildren(...value.split(profileBreaks[key]).map(part => {
+        const span = document.createElement("span");
+        span.textContent = part;
+        return span;
+      }));
+    } else if (node.textContent !== value) node.textContent = value;
     if (node.hasAttribute("data-text")) node.dataset["text"] = value;
   }
 
@@ -128,6 +135,10 @@ export function copyEditor(initial: Document<Copy>, notify: () => void) {
       if (!text) return;
       text.contentEditable = "plaintext-only";
       text.setAttribute("aria-label", fields[key][0]);
+      if (key === "focus" || key === "bio") {
+        text.addEventListener("focus", () => { text.textContent = input(key).value; });
+        text.addEventListener("blur", () => reflect(key));
+      }
       text.addEventListener("focus", () => select(key, true));
       text.addEventListener("input", () => {
         input(key).value = text.textContent ?? "";

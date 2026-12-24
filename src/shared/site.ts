@@ -2,6 +2,8 @@ import copy from "./copy.json" with { type: "json" };
 
 export const COPY = copy;
 
+export const profileBreaks = { focus: "、", bio: /(?<=[，。])/u };
+
 export const SITE = {
   origin: "https://yrc-better.github.io",
   basePath: "/",
@@ -16,7 +18,6 @@ export const SITE = {
     profile: [
       { label: "身份", value: copy.identity, key: "identity" },
       { label: "年级", value: copy.grade, key: "grade" },
-      { label: "关注", value: copy.focus, key: "focus" },
     ],
     bio: copy.bio,
     email: copy.email,

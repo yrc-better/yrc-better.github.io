@@ -74,7 +74,7 @@ const icons = {
               <div class="fields" hidden={i !== 0}>
                 {group.keys.map(key => {
                   const [label, limit] = fields[key];
-                  return <label class:list={{ half: ["read","about","home","papers","projects","posts","grade","focus"].includes(key) }}>
+                  return <label class:list={{ half: ["read","about","home","papers","projects","posts","grade","city"].includes(key) }}>
                     <span>{label}<small aria-hidden="true" data-meter={key}></small></span>
                     {limit >= 70 && key !== "github" && key !== "email"
                       ? <textarea aria-label={label} name={key} required maxlength={limit} rows={limit >= 140 ? 4 : 3}></textarea>

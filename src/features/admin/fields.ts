@@ -12,8 +12,10 @@ export const fields = {
   author: ["昵称", 20],
   identity: ["身份", 28],
   grade: ["年级", 20],
-  focus: ["关注方向", 32],
+  focus: ["关注方向（用顿号分隔）", 64],
   bio: ["个人简介", 200],
+  city: ["所在城市", 12],
+  invite: ["交流邀请", 40],
   email: ["邮箱", 100],
   github: ["GitHub 主页", 160],
   home: ["首页", 4],
@@ -35,7 +37,7 @@ export const fields = {
 export const groups = [
   { name: "首页", keys: ["tagline", "intro", "read", "about", "updates", "description"] },
   { name: "导航", keys: ["home", "papers", "projects", "posts", "search"] },
-  { name: "名片", keys: ["author", "identity", "grade", "focus", "bio", "email", "github"] },
+  { name: "名片", keys: ["author", "identity", "grade", "city", "focus", "bio", "invite", "email", "github"] },
   { name: "栏目", keys: ["paperTitle", "paperCaption", "projectTitle", "projectCaption", "postTitle", "postCaption"] },
   { name: "页脚", keys: ["credit", "source", "contact"] },
 ] as const satisfies ReadonlyArray<{ name: string; keys: Field[] }>;

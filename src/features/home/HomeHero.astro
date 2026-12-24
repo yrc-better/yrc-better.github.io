@@ -1,10 +1,8 @@
 ---
-import { COPY } from "../../shared/site.ts";
+import { COPY, SITE } from "../../shared/site.ts";
 import Icon from "../../primitives/Icon.astro";
 import { asset, route } from "../../shared/url.ts";
-import Wordmark from "./Wordmark.astro";
 import IdCard from "./IdCard.astro";
-import StatStrip from "./StatStrip.astro";
 import type { EntryCounts } from "../../catalog/entries.ts";
 type Props = { counts: EntryCounts };
 const { counts } = Astro.props;
@@ -18,20 +16,20 @@ const { counts } = Astro.props;
   <div class="hero__inner cy-container">
     <div class="hero__copy">
       <div class="eyebrow">
-        <span class="online" lang="en"><i></i>SYS.ONLINE</span>
+        <span class="online" data-copy="about">{COPY.about}</span>
         <span class="rule"></span>
-        <span data-copy="tagline">{COPY.tagline}</span>
+        <dl title="包含论文笔记和博客中归为「笔记」的文章">
+          <dt>笔记总数</dt>
+          <dd>{String(counts.notes).padStart(2, "0")}</dd>
+        </dl>
       </div>
-      <Wordmark />
-      <p class="intro"><span data-copy="intro">{COPY.intro.split(/(\bAI\b)/).map((part) => part === "AI" ? <strong>{part}</strong> : part)}</span><span aria-hidden="true"></span></p>
+      <IdCard />
       <div class="actions">
         <a class="read" href={route("papers")}>
           <span data-copy="read">{COPY.read}</span><Icon name="arrow" size={21} />
         </a>
-        <button class="about" type="button" aria-label={COPY.about} data-about-open aria-controls="about-me" aria-haspopup="dialog">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2H1v6m20-6h2v6M3 22H1v-6m20 6h2v-6M6 19v-2l2-3h8l2 3v2"/><circle cx="12" cy="8" r="3.2"/></svg>
-          <span data-copy="about">{COPY.about}</span>
-        </button>
+        <a href={SITE.author.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={20} /> GitHub</a>
+        <a href={`mailto:${SITE.author.email}`}><Icon name="mail" size={20} /> 邮箱</a>
       </div>
     </div>
     <div class="geo" aria-label="上海时间">
@@ -44,13 +42,6 @@ const { counts } = Astro.props;
   </div>
   <div class="cutline" aria-hidden="true"></div>
 </section>
-<dialog id="about-me" class="identity" aria-label={COPY.about}>
-  <div class="identity__inner">
-    <form method="dialog"><button aria-label="关闭个人名片" class="close" type="submit">×</button></form>
-    <IdCard />
-    <StatStrip counts={counts} />
-  </div>
-</dialog>
 <script>
   import "./home.client.ts";
 </script>
@@ -86,7 +77,7 @@ const { counts } = Astro.props;
     z-index: -1;
     background:
       linear-gradient(0deg, var(--cy-veil), var(--cy-transparent) 13%),
-      linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 38%, var(--cy-transparent) 57%);
+      linear-gradient(90deg, var(--cy-shadow-left), var(--cy-panel) 40%, var(--cy-transparent) 58%);
   }
   .hero__inner {
     min-height: var(--h);
@@ -96,89 +87,75 @@ const { counts } = Astro.props;
   }
   .hero__copy {
     padding: 44px 0 56px;
-    position: relative;
-    width: min(42.2%, 548px);
+    container-type: inline-size;
+    width: min(44%, 548px);
   }
-  .eyebrow {
+  .eyebrow,
+  .online,
+  .eyebrow dl,
+  .actions,
+  .actions a {
     display: flex;
     align-items: center;
-    margin: 0 0 clamp(20px, 1.8vw, 31px);
-    gap: 14px;
+  }
+  .eyebrow {
+    margin-bottom: clamp(16px, 1.6vw, 25px);
+    gap: 16px;
     font: 600 14px/1.5 var(--cy-font-mono);
-    color: var(--cy-text);
     letter-spacing: 0.14em;
   }
   .online {
-    font-size: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
+    gap: 10px;
     color: var(--cy-cyan);
-    letter-spacing: 0.13em;
   }
-  .online i {
-    height: 6px;
-    width: 6px;
+  .online::before {
+    content: "";
+    height: 7px;
+    width: 7px;
     background: currentColor;
     box-shadow: var(--cy-glow-cyan);
   }
   .rule {
-    width: 39px;
+    flex: 1;
     height: 1px;
-    background: var(--cy-text-faint);
+    background: var(--cy-line-strong);
   }
-  .intro {
-    margin: clamp(19px, 1.6vw, 29px) 0 clamp(25px, 2vw, 36px);
-    font-size: clamp(17px, 1.35vw, 21px);
-    font-weight: 500;
-    color: var(--cy-text);
-    letter-spacing: 0.045em;
-    text-shadow: 0 2px 6px var(--cy-ink);
+  .eyebrow dl {
+    margin: 0;
+    color: var(--cy-text-dim);
+    font-size: 12px;
   }
-  .intro strong {
-    font: 700 0.96em var(--cy-font-display);
-  }
-  .intro span[aria-hidden] {
-    display: inline-block;
-    transform: translateY(2px);
-    width: 0.46em;
-    height: 1em;
-    background: var(--cy-yellow);
-    animation: blink 1.2s steps(1) infinite;
-  }
-  @keyframes blink {
-    52% {
-      opacity: 0;
-    }
+  .eyebrow dd {
+    margin: 0 0 0 9px;
+    color: var(--cy-yellow);
+    font-size: 15px;
   }
   .actions {
-    display: flex;
-    align-items: center;
-    gap: 17px;
+    flex-wrap: wrap;
+    gap: 8px 5.5cqi;
+    margin-top: clamp(20px, 5cqi, 30px);
   }
-  .actions > * {
-    display: inline-flex;
-    position: relative;
-    align-items: center;
+  .actions a {
     justify-content: center;
-    cursor: pointer;
-    height: 50px;
-    width: 158px;
-    gap: 12px;
-    border: 0;
-    font: 700 16px var(--cy-font-body);
-    letter-spacing: 0.14em;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%);
-    transition:
-      transform 0.22s var(--cy-ease),
-      background 0.22s,
-      color 0.22s;
+    min-height: clamp(44px, 9cqi, 50px);
+    gap: 1.5cqi;
+    color: var(--cy-text);
+    font: 600 clamp(14px, 3cqi, 16px) var(--cy-font-mono);
+    transition: color var(--cy-fast), background var(--cy-fast);
   }
-  .read {
+  .actions a:not(.read) :global(svg) {
+    color: var(--cy-cyan);
+  }
+  .actions .read {
+    position: relative;
+    padding: 0 4.2cqi 0 5.2cqi;
+    gap: 2.8cqi;
     color: var(--cy-on-accent);
     background: var(--cy-yellow);
-    padding-left: 6px;
-    gap: 20px;
+    font-family: var(--cy-font-body);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%);
   }
   .read::after {
     content: "";
@@ -189,25 +166,10 @@ const { counts } = Astro.props;
     bottom: 5px;
     background: var(--cy-on-accent);
   }
-  .about {
-    background: var(--cy-cyan);
+  .actions a:not(.read):is(:hover, :focus-visible) {
     color: var(--cy-cyan);
-    isolation: isolate;
   }
-  .about::before {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    clip-path: inherit;
-    background: var(--cy-night);
-    z-index: -1;
-  }
-  .actions > *:is(:hover, :focus-visible) {
-    transform: translate(3px, -3px);
-    background: var(--cy-cyan);
-    color: var(--cy-ink);
-  }
-  .about:is(:hover, :focus-visible)::before {
+  .actions .read:is(:hover, :focus-visible) {
     background: var(--cy-cyan);
   }
   .geo {
@@ -273,51 +235,6 @@ const { counts } = Astro.props;
       0 4px
     );
   }
-  .identity {
-    width: min(94vw, 515px);
-    max-height: 90dvh;
-    margin: auto;
-    border: none;
-    background: none;
-    color: var(--cy-text);
-    padding: 0;
-  }
-  .identity::backdrop {
-    background: var(--cy-shadow);
-    backdrop-filter: blur(9px);
-  }
-  .identity__inner {
-    position: relative;
-    background: var(--cy-night);
-  }
-  .identity[open] .identity__inner {
-    animation: load 0.2s var(--cy-ease);
-  }
-  @keyframes load {
-    from {
-      opacity: 0.35;
-      transform: translateY(8px);
-    }
-  }
-  .close {
-    position: absolute;
-    z-index: 3;
-    right: 8px;
-    top: 6px;
-    cursor: pointer;
-    width: 40px;
-    height: 40px;
-    font: 400 28px/1 var(--cy-font-mono);
-    border: 0;
-    color: var(--cy-text);
-    background: none;
-  }
-  .close:hover {
-    color: var(--cy-yellow);
-  }
-  .identity :global(.hud__label) {
-    right: 60px;
-  }
   @media (min-width: 2101px) {
     .skyline {
       mask-image: linear-gradient(90deg, var(--cy-transparent), var(--cy-ink) 14% 91%, var(--cy-transparent));
@@ -325,7 +242,7 @@ const { counts } = Astro.props;
   }
   @media (min-width: 1880px) {
     .veil {
-      background: linear-gradient(90deg, var(--cy-night), var(--cy-veil) 42%, var(--cy-transparent) 61%);
+      background: linear-gradient(90deg, var(--cy-night), var(--cy-panel) 45%, var(--cy-transparent) 60%);
     }
   }
   @media (max-width: 1100px) {
@@ -335,12 +252,8 @@ const { counts } = Astro.props;
     .hero__copy {
       width: 46%;
     }
-    .intro {
-      font-size: 16px;
-      letter-spacing: 0.03em;
-    }
     .veil {
-      background: linear-gradient(90deg, var(--cy-shadow-left), var(--cy-veil) 40%, var(--cy-transparent) 63%);
+      background: linear-gradient(90deg, var(--cy-shadow-left) 30%, var(--cy-panel) 45%, var(--cy-transparent) 57%);
     }
   }
   @media (max-width: 840px) {
@@ -353,39 +266,18 @@ const { counts } = Astro.props;
     .hero__copy {
       width: 48%;
     }
-    .eyebrow {
-      gap: 8px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-    }
-    .online {
-      font-size: 11px;
-    }
-    .intro {
-      font-size: 15px;
-      letter-spacing: 0;
-    }
-    .actions {
-      gap: 10px;
-    }
-    .actions > * {
-      font-size: 14px;
-      height: 46px;
-      width: 139px;
-      gap: 9px;
-    }
   }
   @media (max-width: 690px) {
     .hero {
-      --frame: clamp(308px, 92vw, 480px);
+      --frame: clamp(228px, 73vw, 360px);
     }
     .hero__inner {
       min-height: 0;
-      padding-top: calc(var(--frame) - 14px);
+      padding-top: var(--frame);
     }
     .skyline {
       height: var(--frame);
-      --anchor: 83%;
+      --anchor: 89%;
       mask-image: linear-gradient(to bottom, var(--cy-ink) 86%, var(--cy-transparent));
     }
     .veil {
@@ -395,24 +287,9 @@ const { counts } = Astro.props;
       width: 100%;
       padding: 0 0 42px;
     }
-    .hero__copy :global(h1) {
-      width: min(84%, 384px);
-    }
     .eyebrow {
-      font-size: 12px;
-      margin-bottom: 13px;
-      gap: 10px;
-      text-shadow: 0 1px 5px var(--cy-night);
-    }
-    .intro {
-      font-size: clamp(13px, 3.85vw, 17px);
-      margin: 13px 0 20px;
-    }
-    .actions > * {
-      width: min(47%, 173px);
-    }
-    .actions {
-      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
     }
     .geo {
       display: none;

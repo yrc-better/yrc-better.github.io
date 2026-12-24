@@ -1,188 +1,120 @@
 ---
 import { Image } from "astro:assets";
-import HudPanel from "../../primitives/HudPanel.astro";
-import Icon from "../../primitives/Icon.astro";
-import { SITE } from "../../shared/site.ts";
+import GlitchText from "../../primitives/GlitchText.astro";
+import { COPY, SITE } from "../../shared/site.ts";
 import avatar from "./avatar.jpg";
 ---
 
-<HudPanel as="aside" tone="yellow" label="ID // 2025" class="id">
-  <div class="id__body" aria-label="个人名片">
+<div class="id">
+  <div class="id__body">
     <div class="id__photo">
-      <Image src={avatar} alt={`${SITE.author.name} 的头像`} width={300} height={398} loading="eager" />
-      <span class="id__scan" aria-hidden="true"></span>
-      <span class="id__frame" aria-hidden="true"></span>
+      <Image src={avatar} alt={`${SITE.author.name} 的头像`} width={400} height={531} loading="eager" />
     </div>
-
     <div class="id__info">
-      <h2 class="id__name" data-copy="author">{SITE.author.name}</h2>
+      <GlitchText as="h1" id="hero-title" size="hero" text={SITE.author.name} copyKey="author" />
+      <p class="id__intro" data-copy="intro">{COPY.intro}</p>
       <dl class="id__fields">
-        {
-          SITE.author.profile.map((field) => (
-            <div>
-              <dt>{field.label}</dt>
-              <dd data-copy={field.key}>{field.value}</dd>
-            </div>
-          ))
-        }
+        {SITE.author.profile.map((field) => (
+          <div class={field.key}>
+            <dt class:list={{ "cy-visually-hidden": field.key !== "focus" }}>{field.label}</dt>
+            <dd data-copy={field.key}>{field.value}</dd>
+          </div>
+        ))}
       </dl>
-      <p class="id__bio" data-copy="bio">{SITE.author.bio}</p>
-      <div class="id__links">
-        <a href={`mailto:${SITE.author.email}`}><Icon name="mail" size={15} /> 邮箱</a>
-        <a href={SITE.author.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={15} /> GitHub</a>
-      </div>
-      <span class="id__barcode" aria-hidden="true"></span>
     </div>
   </div>
-</HudPanel>
+  <p class="id__bio" data-copy="bio">{SITE.author.bio}</p>
+</div>
 
 <style>
+  .id {
+    text-shadow: 0 2px 5px var(--cy-ink);
+  }
   .id__body {
     display: grid;
-    grid-template-columns: clamp(84px, 8vw, 120px) minmax(0, 1fr);
-    gap: 20px;
-    padding: 28px 24px 22px;
+    grid-template-columns: 35% minmax(0, 1fr);
+    align-items: center;
+    gap: 5.5%;
   }
-
   .id__photo {
     position: relative;
-    align-self: start;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    border: 1px solid var(--cy-yellow);
+    aspect-ratio: 10 / 11;
+    background: var(--cy-yellow);
+    padding: 2px;
+    clip-path: polygon(0 0, 88% 0, 100% 11%, 100% 100%, 12% 100%, 0 89%);
   }
-
   .id__photo img {
     display: block;
-    width: 100%;
     height: 100%;
+    width: 100%;
     object-fit: cover;
-    filter: saturate(1.15) contrast(1.05);
+    object-position: 50% 28%;
+    clip-path: inherit;
   }
-
-  .id__scan {
+  .id__photo::after {
+    content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, var(--cy-transparent) 40%, var(--cy-yellow-soft) 50%, var(--cy-transparent) 60%);
-    background-size: 100% 260%;
-    animation: scan 3.6s linear infinite;
-    mix-blend-mode: screen;
+    bottom: 0;
+    right: 0;
+    height: 5%;
+    width: 32%;
+    background: repeating-linear-gradient(115deg, var(--cy-yellow) 0 4px, var(--cy-ink) 4px 8px);
   }
-
-  .id__frame {
-    position: absolute;
-    inset: 6px;
-    border: 1px dashed var(--cy-yellow);
-    opacity: 0.4;
-  }
-
-  .id__name {
-    margin: 0;
-    font-family: var(--cy-font-display);
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .id__info :global(h1) {
     color: var(--cy-yellow);
+    font-size: 15.5cqi;
+    transform: skewX(-10deg);
+    max-width: 100%;
   }
-
+  .id__intro {
+    margin: 1.5cqi 0 2.8cqi;
+    font: 700 clamp(15px, 3.8cqi, 21px)/1.5 var(--cy-font-display);
+    letter-spacing: 0.06em;
+  }
+  .id__intro::after {
+    content: "";
+    display: inline-block;
+    transform: translateY(2px);
+    width: 0.46em;
+    height: 1em;
+    margin-left: 4px;
+    background: var(--cy-yellow);
+    animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink {
+    52% { opacity: 0; }
+  }
   .id__fields {
-    margin: 10px 0 0;
-    font-family: var(--cy-font-mono);
-    font-size: 13px;
-  }
-
-  .id__fields div {
-    display: flex;
-    gap: 10px;
-  }
-
-  .id__fields dt {
-    min-width: 40px;
-    color: var(--cy-text-faint);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .id__fields dd {
     margin: 0;
-    color: var(--cy-text);
-  }
-
-  .id__bio {
-    margin: 12px 0 0;
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--cy-text-dim);
-  }
-
-  .id__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 14px;
+    column-gap: 2.5cqi;
+    font: 500 clamp(12px, 4cqi, 18px)/1.75 var(--cy-font-mono);
   }
-
-  .id__links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    font-family: var(--cy-font-mono);
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: var(--cy-text);
-    border: 1px solid var(--cy-line-strong);
-    transition:
-      color var(--cy-fast) var(--cy-ease),
-      border-color var(--cy-fast) var(--cy-ease);
+  .id__fields div {
+    display: flex;
+    gap: 2.5cqi;
+    min-width: 0;
   }
-
-  .id__links a:hover {
-    color: var(--cy-yellow);
-    border-color: var(--cy-yellow);
+  .grade::before {
+    content: "//" / "";
+    color: var(--cy-cyan);
   }
-
-  .id__barcode {
-    display: block;
-    height: 22px;
-    margin-top: 16px;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--cy-text-faint) 0 2px,
-      var(--cy-transparent) 2px 4px,
-      var(--cy-text-faint) 4px 5px,
-      var(--cy-transparent) 5px 9px
-    );
-    opacity: 0.6;
+  .focus {
+    width: 100%;
   }
-
-  @keyframes scan {
-    from {
-      background-position: 0 100%;
-    }
-    to {
-      background-position: 0 -160%;
-    }
+  .id__fields dt {
+    flex: none;
+    color: var(--cy-text-dim);
+    letter-spacing: 0.12em;
   }
-
-  @media (max-width: 920px) {
-    .id__body { grid-template-columns: 116px minmax(0, 1fr); }
+  .id__fields dd {
+    margin: 0;
   }
-  @media (max-width: 520px) {
-    .id__body {
-      grid-template-columns: clamp(66px, 22vw, 104px) minmax(0, 1fr);
-      gap: 12px 16px;
-      padding: 23px 18px 18px;
-    }
-    .id__info { display: contents; }
-    .id__photo { grid-row: 1 / 3; }
-    .id__name { font-size: 22px; line-height: 1.2; }
-    .id__fields { margin: 0; font-size: 12px; }
-    .id__fields dt { min-width: 30px; }
-    .id__fields div { gap: 6px; }
-    .id__bio, .id__links { grid-column: 1 / -1; margin-top: 0; }
-    .id__links a { flex: 1; justify-content: center; padding: 8px; }
-    .id__barcode { display: none; }
+  .id__bio {
+    margin: 4cqi 0 0;
+    font-size: clamp(15px, 3.5cqi, 18px);
+    line-height: 1.8;
+    text-wrap: balance;
   }
 </style>

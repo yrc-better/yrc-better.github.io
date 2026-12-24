@@ -2,6 +2,7 @@ export type Role =
   | "link"
   | "button"
   | "heading"
+  | "img"
   | "navigation"
   | "region"
   | "dialog"
@@ -12,7 +13,7 @@ export type Role =
   | "combobox"
   | "status";
 
-export type Target = { role: Role; copy?: "paperTitle" | "projectTitle" | "postTitle" | "about" | "search"; name?: string | RegExp; level?: 1 | 2 | 3; within?: { role: Role; name?: string } };
+export type Target = { role: Role; copy?: "paperTitle" | "projectTitle" | "postTitle" | "author" | "read" | "search"; name?: string | RegExp; level?: 1 | 2 | 3; within?: { role: Role; name?: string } };
 
 export type Step =
   | { press: string }
@@ -81,12 +82,17 @@ export const FEATURES: readonly Feature[] = [
   },
   {
     id: "home",
-    title: "Home: rainy Shanghai skyline, profile dialog, section portals and feed filters",
+    title: "Home: rainy Shanghai skyline, author profile, section portals and feed filters",
     page: "src/pages/index.astro",
     path: "",
     reach: "Open the site root, or click the SYNN//SPACE logo in the header from any page.",
     proves: [
-      { kind: "visible", target: { role: "heading", level: 1, name: "synn's space" } },
+      { kind: "visible", target: { role: "heading", level: 1, copy: "author" } },
+      { kind: "visible", target: { role: "img", name: /的头像$/ } },
+      { kind: "count", selector: ".hero [data-copy='bio']:visible", min: 1, max: 1, what: "inline author bio" },
+      { kind: "visible", target: { role: "link", name: "邮箱" } },
+      { kind: "visible", target: { role: "link", name: "GitHub", within: { role: "main" } } },
+      { kind: "resolves", target: { role: "link", copy: "read" } },
       { kind: "visible", target: { role: "navigation", name: "主导航" } },
       { kind: "resolves", target: { role: "link", copy: "paperTitle", within: { role: "region", name: "内容分区" } } },
       { kind: "resolves", target: { role: "link", copy: "projectTitle", within: { role: "region", name: "内容分区" } } },
@@ -97,18 +103,7 @@ export const FEATURES: readonly Feature[] = [
       { kind: "count", selector: "[data-skyline] canvas[data-rain]", min: 1, max: 1, what: "rain and tower lights" },
       { kind: "river-flow" },
       { kind: "count", selector: ".hero [data-walker]", min: 0, max: 0, what: "no foreground character" },
-      { kind: "count", selector: "dialog dt:has-text('笔记总数') + dd", min: 1, max: 1, what: "note total" },
-      {
-        kind: "flow",
-        name: "profile dialog opens and closes",
-        steps: [
-          { click: { role: "button", copy: "about" } },
-          { expectVisible: { role: "dialog", copy: "about" } },
-          { expectVisible: { role: "link", name: "邮箱" } },
-          { click: { role: "button", name: "关闭个人名片" } },
-          { expectPath: "" },
-        ],
-      },
+      { kind: "count", selector: ".hero dt:has-text('笔记总数') + dd:visible", min: 1, max: 1, what: "note total" },
       {
         kind: "flow",
         name: "filter recent updates then show all",

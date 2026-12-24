@@ -6,7 +6,7 @@ export const fields = {
   tagline: ["博客名称", 28],
   intro: ["首页介绍", 80],
   read: ["主按钮", 6],
-  about: ["名片按钮", 6],
+  about: ["名片标题", 6],
   updates: ["动态标题", 12],
   description: ["网站摘要", 160],
   author: ["昵称", 20],

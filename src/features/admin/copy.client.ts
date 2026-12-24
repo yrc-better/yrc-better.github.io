@@ -46,9 +46,6 @@ export function copyEditor(initial: Document<Copy>, notify: () => void) {
     doc.querySelector("[data-selected]")?.removeAttribute("data-selected");
     const node = editable(active);
     node?.setAttribute("data-selected", "");
-    const dialog = doc.querySelector<HTMLDialogElement>("#about-me");
-    if (group === 2 && !dialog?.open) dialog?.showModal();
-    else if (group !== 2) dialog?.close();
     if (scroll) node?.scrollIntoView({ block: "nearest" });
   }
 
@@ -121,15 +118,10 @@ export function copyEditor(initial: Document<Copy>, notify: () => void) {
     doc.addEventListener("click", event => {
       const target = event.target as HTMLElement;
       const text = target.closest<HTMLElement>("[data-copy]") ?? target.closest("a,button")?.querySelector<HTMLElement>("[data-copy]");
-      if (target.closest("button.close")) {
-        select("about");
-        return;
-      }
       event.preventDefault();
       event.stopPropagation();
       if (text && doc.activeElement !== text) text.focus();
     }, true);
-    doc.querySelector("dialog.identity")?.addEventListener("cancel", () => select("about"));
     keys.forEach(key => {
       reflect(key);
       const text = editable(key);

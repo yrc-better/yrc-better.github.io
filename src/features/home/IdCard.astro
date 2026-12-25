@@ -103,7 +103,7 @@ import avatar from "./avatar.jpg";
     margin: 0;
     display: flex;
     flex-wrap: wrap;
-    column-gap: 2.5cqi;
+    column-gap: clamp(12px, 3.2cqi, 18px);
     font-size: clamp(12px, 3.55cqi, 17px);
     font-weight: 500;
     line-height: 1.6;
@@ -111,14 +111,7 @@ import avatar from "./avatar.jpg";
     color: var(--cy-text-dim);
   }
   .id__fields div {
-    display: flex;
-    gap: 2.5cqi;
     min-width: 0;
-  }
-  .grade::before {
-    content: "//" / "";
-    color: var(--cy-cyan);
-    font: 600 1em/1.55 var(--cy-font-mono);
   }
   dd {
     margin: 0;
@@ -142,18 +135,25 @@ import avatar from "./avatar.jpg";
     display: flex;
     flex: 1;
     flex-wrap: wrap;
-    row-gap: 6px;
+    gap: 6px 6cqi;
+    overflow: clip;
     min-width: 0;
   }
   .id__focus dd :global(span) {
+    position: relative;
     max-width: 100%;
     text-wrap: balance;
   }
   .id__focus dd :global(span + span)::before {
-    content: "/";
-    color: var(--cy-cyan);
-    font-weight: 400;
-    margin: 0 2.4cqi;
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -3cqi;
+    transform: translate(-50%, -50%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--cy-cyan);
   }
   .id__bio {
     display: flex;
@@ -179,13 +179,8 @@ import avatar from "./avatar.jpg";
     width: 1.05em;
   }
   .id__invite span + span {
+    margin-inline-start: max(8px, 2cqi);
     color: var(--cy-text);
-  }
-  .id__invite span + span::before {
-    content: "//" / "";
-    font-family: var(--cy-font-mono);
-    color: var(--cy-text-faint);
-    margin: 0 2.2cqi 0 1.1cqi;
   }
   @container (width < 460px) {
     .id__focus {
@@ -193,12 +188,6 @@ import avatar from "./avatar.jpg";
     }
     .id__focus dt {
       display: none;
-    }
-    .id__focus dd {
-      justify-content: space-between;
-    }
-    .id__focus dd :global(span + span)::before {
-      margin: 0 4cqi 0 0;
     }
     .id__bio {
       margin-block: 3.4cqi;

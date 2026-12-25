@@ -72,15 +72,12 @@ function toFeedItem(kind: EntryKind, entry: Article | Project, href: string): Fe
   };
 }
 
-export type EntryCounts = Record<EntryKind | "notes", number>;
-
-export async function countEntries(): Promise<EntryCounts> {
+export async function countEntries(): Promise<Record<EntryKind, number>> {
   const [papers, posts, projects] = await Promise.all([listPapers(), listPosts(), listProjects()]);
   return {
     paper: papers.length,
     post: posts.length,
     project: projects.length,
-    notes: papers.length + posts.filter((post) => post.data.category === "notes").length,
   };
 }
 

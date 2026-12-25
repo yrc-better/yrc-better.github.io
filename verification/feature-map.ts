@@ -108,7 +108,7 @@ export const FEATURES: readonly Feature[] = [
       { kind: "count", selector: "[data-skyline] canvas[data-rain]", min: 1, max: 1, what: "rain and tower lights" },
       { kind: "river-flow" },
       { kind: "count", selector: ".hero [data-walker]", min: 0, max: 0, what: "no foreground character" },
-      { kind: "count", selector: ".hero dt:has-text('笔记总数') + dd:visible", min: 1, max: 1, what: "note total" },
+      { kind: "count", selector: ".hero .eyebrow > [data-copy='about']:first-child + .rule:empty:last-child", min: 1, max: 1, what: "profile heading and divider only" },
       {
         kind: "flow",
         name: "filter recent updates then show all",

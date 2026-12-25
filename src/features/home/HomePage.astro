@@ -10,7 +10,7 @@ const [counts, feed] = await Promise.all([countEntries(), listFeed()]);
 ---
 
 <BaseLayout>
-  <HomeHero counts={counts} />
+  <HomeHero />
   <Portals counts={counts} />
   <TransmissionFeed items={feed.slice(0, FEED_LIMIT)} />
 </BaseLayout>

@@ -116,7 +116,7 @@ export const FEATURES: readonly Feature[] = [
           { click: { role: "button", name: "项目" } },
           { expectVisible: { role: "link", name: "乐队模拟器" } },
           { click: { role: "button", name: "全部" } },
-          { expectVisible: { role: "link", name: "Python 示例" } },
+          { expectVisible: { role: "link", name: "AI助手还在一问一答？做了一个边听边说、边干活的全双工模型，讲一讲背后的技术 — 个人笔记" } },
         ],
       },
     ],
@@ -201,7 +201,7 @@ export const FEATURES: readonly Feature[] = [
     proves: [
       { kind: "visible", target: { role: "heading", level: 1, copy: "postTitle" } },
       { kind: "resolves", target: { role: "link", name: "复旦江湾研0租房经验（芳草寓）" } },
-      { kind: "resolves", target: { role: "link", name: "Python 示例" } },
+      { kind: "resolves", target: { role: "link", name: "AI助手还在一问一答？做了一个边听边说、边干活的全双工模型，讲一讲背后的技术 — 个人笔记" } },
     ],
   },
   {
@@ -217,14 +217,15 @@ export const FEATURES: readonly Feature[] = [
     ],
   },
   {
-    id: "post-code",
-    title: "Notes post with highlighted code and output blocks",
+    id: "post-notes",
+    title: "Notes post with source callout and architecture diagrams",
     page: "src/pages/posts/[slug].astro",
-    path: "posts/python-demo/",
-    reach: "Blog index → Notes → Python 示例.",
+    path: "posts/higgs-realtime-duplex-notes/",
+    reach: "Blog index → Notes → Higgs Realtime Duplex 个人笔记.",
     proves: [
-      { kind: "visible", target: { role: "heading", level: 1, name: "Python 示例" } },
-      { kind: "count", selector: ".prose pre.astro-code", min: 4, what: "code blocks" },
+      { kind: "visible", target: { role: "heading", level: 1, name: "AI助手还在一问一答？做了一个边听边说、边干活的全双工模型，讲一讲背后的技术 — 个人笔记" } },
+      { kind: "images-loaded", min: 14 },
+      { kind: "resolves", target: { role: "link", name: /上一篇|下一篇/ } },
     ],
   },
   {

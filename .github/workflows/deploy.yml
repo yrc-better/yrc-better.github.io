@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: yrc-better/stay-for-the-encore
-          ref: fe1d7c3c7962cc5f5cf361c959378590ec623ccf
+          ref: a1e866ebd0b9ab5f9508fa65dc3aacfa94400797
           path: .build/band
           persist-credentials: false
       - name: 构建并嵌入乐队模拟器
